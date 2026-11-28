@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f5ed">
+  <title>JeevSanket | Farmer</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="farmer-page">
+
+  <div id="offlineBanner" class="offline-banner hidden" data-i18n="offline">
+    You are offline. Your report will be saved.
+  </div>
+
+  <header class="farmer-topbar">
+    <div class="brand">
+      <div class="brand-mark">J</div>
+      <div>
+        <strong>JeevSanket</strong>
+        <span data-i18n="brandSubtitle">Livestock care</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <label class="language-control">
+        <span class="sr-only" data-i18n="language">Language</span>
+        <select id="language" aria-label="Language">
+          <option value="English">English</option>
+          <option value="Hindi">हिन्दी</option>
+          <option value="Kannada">ಕನ್ನಡ</option>
+        </select>
+      </label>
+
+      <button id="themeToggle" class="icon-button" type="button"
+              aria-label="Switch theme" title="Switch theme">
+        <span id="themeIcon">☾</span>
+      </button>
+
+      <button id="menuButton" class="icon-button menu-button" type="button"
+              aria-label="Open menu" aria-expanded="false">
+        <span>☰</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+  <aside id="sideDrawer" class="side-drawer" aria-hidden="true">
+    <div class="drawer-heading">
+      <div>
+        <span class="eyebrow" data-i18n="menu">MENU</span>
+        <h2 data-i18n="yourSpace">Your space</h2>
+      </div>
+      <button id="closeDrawer" class="icon-button" type="button" aria-label="Close menu">×</button>
+    </div>
+
+    <div class="drawer-profile">
+      <div class="profile-avatar">☺</div>
+      <div>
+        <strong id="farmerWelcome">Farmer</strong>
+        <span data-i18n="farmerAccount">Farmer account</span>
+      </div>
+    </div>
+
+    <nav class="drawer-nav">
+      <a href="#home" class="drawer-link" data-i18n="home">Home</a>
+      <a href="#report" class="drawer-link" data-i18n="reportHealth">Report health</a>
+      <a href="#animal" class="drawer-link" data-i18n="myAnimal">My animal</a>
+      <a href="#reminders" class="drawer-link" data-i18n="reminders">Reminders</a>
+      <a href="#settings" class="drawer-link" data-i18n="settings">Settings</a>
+    </nav>
+
+    <button id="logoutButton" class="logout-button" type="button" data-i18n="logout">
+      Log out
+    </button>
+  </aside>
+
+  <main class="farmer-main">
+
+    <section id="home" class="welcome-section">
+      <div>
+        <span class="eyebrow" data-i18n="goodDay">YOUR LIVESTOCK CARE SPACE</span>
+        <h1><span data-i18n="hello">Hello</span>, <span id="welcomeName">Farmer</span></h1>
+        <p data-i18n="welcomeLine">How is your animal doing today?</p>
+      </div>
+      <div class="welcome-illustration" aria-hidden="true">🐄</div>
+    </section>
+
+    <section id="report" class="voice-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="quickReport">QUICK REPORT</span>
+          <h2 data-i18n="tellUs">Tell us what happened</h2>
+        </div>
+        <span class="voice-tag" data-i18n="voiceFirst">VOICE FIRST</span>
+      </div>
+
+      <div class="voice-panel">
+        <div class="voice-orb-wrap">
+          <button id="micButton" class="mic-button" type="button"
+                  aria-label="Start voice recording">
+            <span class="mic-icon">🎙</span>
+          </button>
+          <div id="recordingPulse" class="recording-pulse"></div>
+        </div>
+
+        <h3 id="voiceTitle" data-i18n="tapToSpeak">Tap to speak</h3>
+        <p id="voiceHint" data-i18n="voiceHint">Tell us about your animal in your own words.</p>
+
+        <div id="recordingStatus" class="recording-status" aria-live="polite"></div>
+
+        <label class="sr-only" for="symptomText" data-i18n="typeReport">Type your report</label>
+        <textarea id="symptomText" rows="3"
+          data-i18n-placeholder="reportPlaceholder"
+          placeholder="Example: My cow has not eaten since yesterday..."></textarea>
+
+        <div class="voice-actions">
+          <button id="submitIntake" class="primary-button" type="button" data-i18n="continueButton">
+            Continue
+          </button>
+        </div>
+        <p id="intakeMessage" class="form-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="animal" class="content-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="animalDetails">ANIMAL DETAILS</span>
+          <h2 data-i18n="chooseAnimal">Which animal needs help?</h2>
+        </div>
+      </div>
+
+      <div class="animal-panel">
+        <label for="animalId" data-i18n="selectAnimal">Select your animal</label>
+        <select id="animalId">
+          <option value="" data-i18n="selectAnimalOption">Choose an animal</option>
+        </select>
+
+        <label class="checkbox-line">
+          <input type="checkbox" id="noTag">
+          <span data-i18n="noTag">My animal does not have an ear tag</span>
+        </label>
+
+        <div id="newAnimalFields" class="new-animal-fields hidden">
+          <label for="animalNickname" data-i18n="animalName">Animal name</label>
+          <input id="animalNickname" type="text" data-i18n-placeholder="animalNamePlaceholder"
+                 placeholder="Enter animal name">
+
+          <label for="animalSpecies" data-i18n="animalType">Animal type</label>
+          <select id="animalSpecies">
+            <option value="cow" data-i18n="cow">Cow</option>
+            <option value="buffalo" data-i18n="buffalo">Buffalo</option>
+          </select>
+
+          <label for="animalVillage" data-i18n="village">Village</label>
+          <select id="animalVillage">
+            <option value="" data-i18n="chooseVillage">Choose village</option>
+          </select>
+
+          <button id="createAnimalButton" class="secondary-button" type="button"
+                  data-i18n="saveAnimal">Save animal</button>
+          <p id="animalMessage" class="form-message" aria-live="polite"></p>
+        </div>
+
+        <p id="selectedAnimal" class="selected-animal" data-i18n="noAnimalSelected">
+          No animal selected
+        </p>
+      </div>
+    </section>
+
+    <section id="confirmationSection" class="content-section hidden">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="checkReport">CHECK YOUR REPORT</span>
+          <h2 data-i18n="isThisCorrect">Is this what you said?</h2>
+        </div>
+      </div>
+
+      <div class="content-panel">
+        <p id="heardText" class="heard-text"></p>
+        <div id="symptomChips" class="symptom-chips"></div>
+        <p id="confirmationMessage" class="form-message"></p>
+        <button id="confirmSymptoms" class="primary-button" type="button"
+                data-i18n="confirmReport">Confirm report</button>
+      </div>
+    </section>
+
+    <section id="resultSection" class="content-section hidden">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="reportResult">REPORT RESULT</span>
+          <h2 data-i18n="guidance">Your care guidance</h2>
+        </div>
+      </div>
+
+      <div id="resultCard" class="result-card">
+        <span id="resultLevel" class="result-level"></span>
+        <h3 id="resultMessage"></h3>
+        <ul id="resultReasons"></ul>
+        <p id="resultNext"></p>
+        <p class="disclaimer" data-i18n="disclaimer">
+          This is guidance, not a diagnosis.
+        </p>
+        <button id="speakResult" class="secondary-button" type="button" data-i18n="listenResult">
+          Listen
+        </button>
+        <p id="speechNote" class="form-message"></p>
+      </div>
+
+      <button id="reportAgain" class="text-button" type="button" data-i18n="newReport">
+        Make another report
+      </button>
+    </section>
+
+    <section id="photoSection" class="content-section hidden">
+      <div class="content-panel">
+        <h3 data-i18n="addPhoto">Add an animal photo</h3>
+        <input id="animalPhoto" type="file" accept="image/*">
+        <button id="uploadPhotoButton" class="secondary-button" type="button"
+                data-i18n="uploadPhoto">Upload photo</button>
+        <p id="photoMessage" class="form-message"></p>
+      </div>
+    </section>
+
+    <section id="familyVisitSection" class="content-section hidden">
+      <div class="content-panel visit-panel">
+        <span class="eyebrow" data-i18n="visitCheck">VISIT CONFIRMATION</span>
+        <h2 data-i18n="didVisit">Did the paravet visit?</h2>
+        <p id="familyVisitMessage"></p>
+        <div class="button-row">
+          <button id="familyYes" class="primary-button" type="button" data-i18n="yes">
+            Yes
+          </button>
+          <button id="familyNo" class="secondary-button" type="button" data-i18n="no">
+            No
+          </button>
+        </div>
+        <p id="familyResponse" class="form-message"></p>
+      </div>
+    </section>
+
+    <section id="reminders" class="content-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="dontForget">DON'T FORGET</span>
+          <h2 data-i18n="yourReminders">Your reminders</h2>
+        </div>
+      </div>
+      <div id="remindersList" class="reminders-list">
+        <p class="muted-text" data-i18n="loadingReminders">Loading reminders...</p>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="small-feature-panel">
+        <div>
+          <span class="eyebrow" data-i18n="demoFeature">DEMO FEATURE</span>
+          <h3 data-i18n="missedCall">Missed-call support</h3>
+          <p data-i18n="missedCallHint">Try the simulated missed-call flow.</p>
+        </div>
+        <button id="missedCallButton" class="secondary-button" type="button"
+                data-i18n="tryIt">Try it</button>
+      </div>
+      <div id="incomingCall" class="incoming-call hidden">
+        <strong data-i18n="incomingCall">Incoming call</strong>
+        <p data-i18n="simulatedCall">This is a simulated call.</p>
+        <button id="answerCall" class="primary-button" type="button" data-i18n="answer">
+          Answer
+        </button>
+      </div>
+      <p id="callMessage" class="form-message"></p>
+    </section>
+
+    <section id="settings" class="content-section settings-section">
+      <span class="eyebrow" data-i18n="preferences">PREFERENCES</span>
+      <h2 data-i18n="settings">Settings</h2>
+      <div class="settings-row">
+        <span data-i18n="darkMode">Dark mode</span>
+        <button id="settingsThemeToggle" class="switch-button" type="button"
+                role="switch" aria-checked="false" aria-label="Dark mode">
+          <span></span>
+        </button>
+      </div>
+      <div class="settings-row">
+        <label for="settingsLanguage" data-i18n="language">Language</label>
+        <select id="settingsLanguage">
+          <option value="English">English</option>
+          <option value="Hindi">हिन्दी</option>
+          <option value="Kannada">ಕನ್ನಡ</option>
+        </select>
+      </div>
+    </section>
+
+    <footer class="farmer-footer">
+      <span>JeevSanket</span>
+      <span data-i18n="footerText">Care for every animal.</span>
+    </footer>
+  </main>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+  (() => {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+    const api = window.JeevSanketAPI;
+
+    const translations = {
+      English: {
+        brandSubtitle:"Livestock care", offline:"You are offline. Your report will be saved.",
+        language:"Language", menu:"MENU", yourSpace:"Your space", farmerAccount:"Farmer account",
+        home:"Home", reportHealth:"Report health", myAnimal:"My animal", reminders:"Reminders",
+        settings:"Settings", logout:"Log out", goodDay:"YOUR LIVESTOCK CARE SPACE",
+        hello:"Hello", welcomeLine:"How is your animal doing today?", quickReport:"QUICK REPORT",
+        tellUs:"Tell us what happened", voiceFirst:"VOICE FIRST", tapToSpeak:"Tap to speak",
+        voiceHint:"Tell us about your animal in your own words.", typeReport:"Type your report",
+        reportPlaceholder:"Example: My cow has not eaten since yesterday...",
+        continueButton:"Continue", animalDetails:"ANIMAL DETAILS", chooseAnimal:"Which animal needs help?",
+        selectAnimal:"Select your animal", selectAnimalOption:"Choose an animal",
+        noTag:"My animal does not have an ear tag", animalName:"Animal name",
+        animalNamePlaceholder:"Enter animal name", animalType:"Animal type", cow:"Cow",
+        buffalo:"Buffalo", village:"Village", chooseVillage:"Choose village",
+        saveAnimal:"Save animal", noAnimalSelected:"No animal selected",
+        checkReport:"CHECK YOUR REPORT", isThisCorrect:"Is this what you said?",
+        confirmReport:"Confirm report", reportResult:"REPORT RESULT", guidance:"Your care guidance",
+        disclaimer:"This is guidance, not a diagnosis.", listenResult:"Listen",
+        newReport:"Make another report", addPhoto:"Add an animal photo", uploadPhoto:"Upload photo",
+        visitCheck:"VISIT CONFIRMATION", didVisit:"Did the paravet visit?", yes:"Yes", no:"No",
+        dontForget:"DON'T FORGET", yourReminders:"Your reminders",
+        loadingReminders:"Loading reminders...", demoFeature:"DEMO FEATURE",
+        missedCall:"Missed-call support", missedCallHint:"Try the simulated missed-call flow.",
+        tryIt:"Try it", incomingCall:"Incoming call", simulatedCall:"This is a simulated call.",
+        answer:"Answer", preferences:"PREFERENCES", darkMode:"Dark mode",
+        footerText:"Care for every animal.", listening:"Listening... Speak now.",
+        recordingUnsupported:"Voice recording is not supported in this browser.",
+        recordingError:"Could not start recording. Please type your report.",
+        recordingStopped:"Recording complete.", recordingReady:"Tap the microphone to record.",
+        needAnimal:"Please select or add an animal first.",
+        needReport:"Please speak or type a report first.",
+        sending:"Sending...", reportSent:"Report received. Please check what we heard.",
+        reportFailed:"Could not send report. Please try again.",
+        animalSaved:"Animal saved.", animalFailed:"Could not save animal.",
+        confirming:"Confirming...", confirmed:"Report confirmed.",
+        confirmFailed:"Could not confirm report.", photoUploaded:"Photo uploaded.",
+        photoFailed:"Photo upload failed.", selectPhoto:"Please choose a photo first.",
+        visitSaved:"Your response has been saved.", visitFailed:"Could not save your response.",
+        noReminders:"No reminders right now.", loading:"Loading...",
+        noVillage:"Please select a village.", animalCreated:"Animal added.",
+        themeLight:"Switch to light mode", themeDark:"Switch to dark mode",
+        notificationVisit:"A paravet visit needs your confirmation.",
+        symptomsDetected:"Reported symptoms", reportReady:"Your report is ready."
+      },
+      Hindi: {
+        brandSubtitle:"पशुधन की देखभाल", offline:"आप ऑफ़लाइन हैं। आपकी रिपोर्ट सहेजी जाएगी।",
+        language:"भाषा", menu:"मेन्यू", yourSpace:"आपका स्थान", farmerAccount:"किसान खाता",
+        home:"होम", reportHealth:"स्वास्थ्य रिपोर्ट", myAnimal:"मेरा पशु", reminders:"याद दिलाने वाली बातें",
+        settings:"सेटिंग्स", logout:"लॉग आउट", goodDay:"आपके पशुओं की देखभाल",
+        hello:"नमस्ते", welcomeLine:"आज आपका पशु कैसा है?", quickReport:"जल्दी रिपोर्ट",
+        tellUs:"क्या हुआ, हमें बताएं", voiceFirst:"आवाज़ से बताएं", tapToSpeak:"बोलने के लिए दबाएं",
+        voiceHint:"अपने पशु के बारे में अपनी भाषा में बताएं।", typeReport:"अपनी रिपोर्ट लिखें",
+        reportPlaceholder:"उदाहरण: मेरी गाय ने कल से खाना नहीं खाया है...",
+        continueButton:"आगे बढ़ें", animalDetails:"पशु की जानकारी", chooseAnimal:"किस पशु को मदद चाहिए?",
+        selectAnimal:"अपना पशु चुनें", selectAnimalOption:"पशु चुनें",
+        noTag:"मेरे पशु के कान में टैग नहीं है", animalName:"पशु का नाम",
+        animalNamePlaceholder:"पशु का नाम लिखें", animalType:"पशु का प्रकार", cow:"गाय",
+        buffalo:"भैंस", village:"गाँव", chooseVillage:"गाँव चुनें",
+        saveAnimal:"पशु सहेजें", noAnimalSelected:"कोई पशु नहीं चुना गया",
+        checkReport:"अपनी रिपोर्ट जांचें", isThisCorrect:"क्या आपने यही बताया?",
+        confirmReport:"रिपोर्ट की पुष्टि करें", reportResult:"रिपोर्ट का परिणाम", guidance:"देखभाल की सलाह",
+        disclaimer:"यह केवल मार्गदर्शन है, बीमारी का निदान नहीं।", listenResult:"सुनें",
+        newReport:"नई रिपोर्ट बनाएं", addPhoto:"पशु की फोटो जोड़ें", uploadPhoto:"फोटो अपलोड करें",
+        visitCheck:"मुलाकात की पुष्टि", didVisit:"क्या पैरावेट आए थे?", yes:"हाँ", no:"नहीं",
+        dontForget:"याद रखें", yourReminders:"आपके रिमाइंडर",
+        loadingReminders:"रिमाइंडर लोड हो रहे हैं...", demoFeature:"डेमो सुविधा",
+        missedCall:"मिस्ड कॉल सहायता", missedCallHint:"मिस्ड कॉल का डेमो आज़माएं।",
+        tryIt:"आज़माएं", incomingCall:"आने वाली कॉल", simulatedCall:"यह एक डेमो कॉल है।",
+        answer:"जवाब दें", preferences:"पसंद", darkMode:"डार्क मोड",
+        footerText:"हर पशु की देखभाल।", listening:"सुन रहे हैं... अब बोलें।",
+        recordingUnsupported:"इस ब्राउज़र में आवाज़ रिकॉर्डिंग उपलब्ध नहीं है।",
+        recordingError:"रिकॉर्डिंग शुरू नहीं हुई। कृपया लिखें।",
+        recordingStopped:"रिकॉर्डिंग पूरी हुई।", recordingReady:"रिकॉर्ड करने के लिए माइक दबाएं।",
+        needAnimal:"पहले अपना पशु चुनें या जोड़ें।", needReport:"पहले बोलें या रिपोर्ट लिखें।",
+        sending:"भेज रहे हैं...", reportSent:"रिपोर्ट मिल गई। कृपया सुनी गई बात जांचें।",
+        reportFailed:"रिपोर्ट नहीं भेजी जा सकी। फिर कोशिश करें।",
+        animalSaved:"पशु सहेज लिया गया।", animalFailed:"पशु सहेजा नहीं जा सका।",
+        confirming:"पुष्टि हो रही है...", confirmed:"रिपोर्ट की पुष्टि हो गई।",
+        confirmFailed:"रिपोर्ट की पुष्टि नहीं हो सकी।", photoUploaded:"फोटो अपलोड हो गई।",
+        photoFailed:"फोटो अपलोड नहीं हुई।", selectPhoto:"पहले फोटो चुनें।",
+        visitSaved:"आपका जवाब सहेज लिया गया।", visitFailed:"जवाब सहेजा नहीं जा सका।",
+        noReminders:"अभी कोई रिमाइंडर नहीं है।", loading:"लोड हो रहा है...",
+        noVillage:"कृपया गाँव चुनें।", animalCreated:"पशु जोड़ दिया गया।",
+        themeLight:"लाइट मोड करें", themeDark:"डार्क मोड करें",
+        notificationVisit:"पैरावेट की मुलाकात की पुष्टि करें।",
+        symptomsDetected:"बताए गए लक्षण", reportReady:"आपकी रिपोर्ट तैयार है।"
+      },
+      Kannada: {
+        brandSubtitle:"ಜಾನುವಾರು ಆರೈಕೆ", offline:"ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ. ನಿಮ್ಮ ವರದಿ ಉಳಿಸಲಾಗುತ್ತದೆ.",
+        language:"ಭಾಷೆ", menu:"ಮೆನು", yourSpace:"ನಿಮ್ಮ ಸ್ಥಳ", farmerAccount:"ರೈತರ ಖಾತೆ",
+        home:"ಮುಖಪುಟ", reportHealth:"ಆರೋಗ್ಯ ವರದಿ", myAnimal:"ನನ್ನ ಪ್ರಾಣಿ", reminders:"ಜ್ಞಾಪನೆಗಳು",
+        settings:"ಸೆಟ್ಟಿಂಗ್‌ಗಳು", logout:"ಲಾಗ್ ಔಟ್", goodDay:"ನಿಮ್ಮ ಜಾನುವಾರು ಆರೈಕೆ",
+        hello:"ನಮಸ್ಕಾರ", welcomeLine:"ಇಂದು ನಿಮ್ಮ ಪ್ರಾಣಿ ಹೇಗಿದೆ?", quickReport:"ತ್ವರಿತ ವರದಿ",
+        tellUs:"ಏನಾಯಿತು ಎಂದು ತಿಳಿಸಿ", voiceFirst:"ಧ್ವನಿ ಮೂಲಕ", tapToSpeak:"ಮಾತನಾಡಲು ಒತ್ತಿರಿ",
+        voiceHint:"ನಿಮ್ಮ ಪ್ರಾಣಿಯ ಬಗ್ಗೆ ನಿಮ್ಮ ಮಾತಿನಲ್ಲಿ ತಿಳಿಸಿ.", typeReport:"ವರದಿಯನ್ನು ಟೈಪ್ ಮಾಡಿ",
+        reportPlaceholder:"ಉದಾಹರಣೆ: ನನ್ನ ಹಸು ನಿನ್ನೆಯಿಂದ ಮೇವು ತಿಂದಿಲ್ಲ...",
+        continueButton:"ಮುಂದುವರಿಸಿ", animalDetails:"ಪ್ರಾಣಿಯ ವಿವರಗಳು", chooseAnimal:"ಯಾವ ಪ್ರಾಣಿಗೆ ಸಹಾಯ ಬೇಕು?",
+        selectAnimal:"ನಿಮ್ಮ ಪ್ರಾಣಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ", selectAnimalOption:"ಪ್ರಾಣಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        noTag:"ನನ್ನ ಪ್ರಾಣಿಗೆ ಕಿವಿ ಟ್ಯಾಗ್ ಇಲ್ಲ", animalName:"ಪ್ರಾಣಿಯ ಹೆಸರು",
+        animalNamePlaceholder:"ಪ್ರಾಣಿಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ", animalType:"ಪ್ರಾಣಿಯ ವಿಧ", cow:"ಹಸು",
+        buffalo:"ಎಮ್ಮೆ", village:"ಗ್ರಾಮ", chooseVillage:"ಗ್ರಾಮವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        saveAnimal:"ಪ್ರಾಣಿಯನ್ನು ಉಳಿಸಿ", noAnimalSelected:"ಯಾವುದೇ ಪ್ರಾಣಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿಲ್ಲ",
+        checkReport:"ನಿಮ್ಮ ವರದಿಯನ್ನು ಪರಿಶೀಲಿಸಿ", isThisCorrect:"ನೀವು ಹೀಗೆ ಹೇಳಿದ್ದೀರಾ?",
+        confirmReport:"ವರದಿಯನ್ನು ಖಚಿತಪಡಿಸಿ", reportResult:"ವರದಿ ಫಲಿತಾಂಶ", guidance:"ಆರೈಕೆ ಮಾರ್ಗದರ್ಶನ",
+        disclaimer:"ಇದು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ, ರೋಗನಿರ್ಣಯವಲ್ಲ.", listenResult:"ಕೇಳಿ",
+        newReport:"ಹೊಸ ವರದಿ ಮಾಡಿ", addPhoto:"ಪ್ರಾಣಿಯ ಫೋಟೋ ಸೇರಿಸಿ", uploadPhoto:"ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+        visitCheck:"ಭೇಟಿ ದೃಢೀಕರಣ", didVisit:"ಪಶುವೈದ್ಯ ಸಹಾಯಕರು ಬಂದರೇ?", yes:"ಹೌದು", no:"ಇಲ್ಲ",
+        dontForget:"ಮರೆಯಬೇಡಿ", yourReminders:"ನಿಮ್ಮ ಜ್ಞಾಪನೆಗಳು",
+        loadingReminders:"ಜ್ಞಾಪನೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...", demoFeature:"ಡೆಮೊ ವೈಶಿಷ್ಟ್ಯ",
+        missedCall:"ಮಿಸ್ಡ್ ಕಾಲ್ ಸಹಾಯ", missedCallHint:"ಮಿಸ್ಡ್ ಕಾಲ್ ಡೆಮೊ ಪ್ರಯತ್ನಿಸಿ.",
+        tryIt:"ಪ್ರಯತ್ನಿಸಿ", incomingCall:"ಒಳಬರುವ ಕರೆ", simulatedCall:"ಇದು ಡೆಮೊ ಕರೆ.",
+        answer:"ಉತ್ತರಿಸಿ", preferences:"ಆದ್ಯತೆಗಳು", darkMode:"ಡಾರ್ಕ್ ಮೋಡ್",
+        footerText:"ಪ್ರತಿ ಪ್ರಾಣಿಗೂ ಆರೈಕೆ.", listening:"ಕೇಳುತ್ತಿದ್ದೇವೆ... ಮಾತನಾಡಿ.",
+        recordingUnsupported:"ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ರೆಕಾರ್ಡಿಂಗ್ ಲಭ್ಯವಿಲ್ಲ.",
+        recordingError:"ರೆಕಾರ್ಡಿಂಗ್ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಟೈಪ್ ಮಾಡಿ.",
+        recordingStopped:"ರೆಕಾರ್ಡಿಂಗ್ ಪೂರ್ಣಗೊಂಡಿದೆ.", recordingReady:"ರೆಕಾರ್ಡ್ ಮಾಡಲು ಮೈಕ್ ಒತ್ತಿರಿ.",
+        needAnimal:"ಮೊದಲು ಪ್ರಾಣಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಸೇರಿಸಿ.",
+        needReport:"ಮೊದಲು ಮಾತನಾಡಿ ಅಥವಾ ವರದಿ ಟೈಪ್ ಮಾಡಿ.",
+        sending:"ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...", reportSent:"ವರದಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ಕೇಳಿದ ವಿಷಯ ಪರಿಶೀಲಿಸಿ.",
+        reportFailed:"ವರದಿ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+        animalSaved:"ಪ್ರಾಣಿಯನ್ನು ಉಳಿಸಲಾಗಿದೆ.", animalFailed:"ಪ್ರಾಣಿಯನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ.",
+        confirming:"ದೃಢೀಕರಿಸಲಾಗುತ್ತಿದೆ...", confirmed:"ವರದಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ.",
+        confirmFailed:"ವರದಿಯನ್ನು ದೃಢೀಕರಿಸಲಾಗಲಿಲ್ಲ.", photoUploaded:"ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಆಗಿದೆ.",
+        photoFailed:"ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ.", selectPhoto:"ಮೊದಲು ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ.",
+        visitSaved:"ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಉಳಿಸಲಾಗಿದೆ.", visitFailed:"ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ.",
+        noReminders:"ಈಗ ಯಾವುದೇ ಜ್ಞಾಪನೆಗಳಿಲ್ಲ.", loading:"ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
+        noVillage:"ದಯವಿಟ್ಟು ಗ್ರಾಮವನ್ನು ಆಯ್ಕೆಮಾಡಿ.", animalCreated:"ಪ್ರಾಣಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ.",
+        themeLight:"ಲೈಟ್ ಮೋಡ್‌ಗೆ ಬದಲಾಯಿಸಿ", themeDark:"ಡಾರ್ಕ್ ಮೋಡ್‌ಗೆ ಬದಲಾಯಿಸಿ",
+        notificationVisit:"ಪಶುವೈದ್ಯ ಸಹಾಯಕರ ಭೇಟಿಯನ್ನು ದೃಢೀಕರಿಸಿ.",
+        symptomsDetected:"ವರದಿ ಮಾಡಿದ ಲಕ್ಷಣಗಳು", reportReady:"ನಿಮ್ಮ ವರದಿ ಸಿದ್ಧವಾಗಿದೆ."
+      }
+    };
+
+    let currentLanguage = localStorage.getItem("js_language") || "English";
+    let currentCaseId = null;
+    let currentSymptoms = [];
+    let currentNotificationId = null;
+    let recognition = null;
+    let isRecording = false;
+    let currentTheme = localStorage.getItem("js_theme") || "light";
+
+    const speechLocales = {
+      English:"en-IN", Hindi:"hi-IN", Kannada:"kn-IN"
+    };
+
+    function t(key) {
+      return (translations[currentLanguage] && translations[currentLanguage][key])
+        || translations.English[key] || key;
+    }
+
+    function applyLanguage(language) {
+      currentLanguage = translations[language] ? language : "English";
+      localStorage.setItem("js_language", currentLanguage);
+      $("language").value = currentLanguage;
+      $("settingsLanguage").value = currentLanguage;
+      document.documentElement.lang =
+        currentLanguage === "Hindi" ? "hi" :
+        currentLanguage === "Kannada" ? "kn" : "en";
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (translations[currentLanguage][key]) el.textContent = t(key);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+
+      $("micButton").setAttribute("aria-label", t("tapToSpeak"));
+      $("recordingStatus").textContent = isRecording ? t("listening") : "";
+      $("voiceTitle").textContent = isRecording ? t("listening") : t("tapToSpeak");
+      if (recognition) recognition.lang = speechLocales[currentLanguage];
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme === "dark" ? "dark" : "light";
+      document.body.classList.toggle("dark-theme", currentTheme === "dark");
+      localStorage.setItem("js_theme", currentTheme);
+      $("themeIcon").textContent = currentTheme === "dark" ? "☀" : "☾";
+      $("settingsThemeToggle").setAttribute("aria-checked", currentTheme === "dark");
+      $("themeToggle").title = currentTheme === "dark" ? t("themeLight") : t("themeDark");
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
+    }
+
+    function openDrawer() {
+      $("sideDrawer").classList.add("open");
+      $("drawerBackdrop").classList.add("show");
+      $("sideDrawer").setAttribute("aria-hidden", "false");
+      $("menuButton").setAttribute("aria-expanded", "true");
+      document.body.classList.add("drawer-open");
+    }
+
+    function closeDrawer() {
+      $("sideDrawer").classList.remove("open");
+      $("drawerBackdrop").classList.remove("show");
+      $("sideDrawer").setAttribute("aria-hidden", "true");
+      $("menuButton").setAttribute("aria-expanded", "false");
+      document.body.classList.remove("drawer-open");
+    }
+
+    function showMessage(id, message, type = "") {
+      const el = $(id);
+      el.textContent = message || "";
+      el.className = "form-message" + (type ? " " + type : "");
+    }
+
+    function showSection(id) {
+      $(id).classList.remove("hidden");
+      $(id).scrollIntoView({ behavior:"smooth", block:"start" });
+    }
+
+    function getSelectedAnimal() {
+      return $("animalId").value || null;
+    }
+
+    function updateSelectedAnimal() {
+      const option = $("animalId").selectedOptions[0];
+      $("selectedAnimal").textContent =
+        option && option.value ? option.textContent : t("noAnimalSelected");
+    }
+
+    async function loadProfile() {
+      try {
+        const user = await api.getCurrentUser();
+        const name = user.name || user.full_name || user.username || "Farmer";
+        $("farmerWelcome").textContent = name;
+        $("welcomeName").textContent = name;
+      } catch (error) {
+        $("farmerWelcome").textContent = "Farmer";
+        $("welcomeName").textContent = "Farmer";
+      }
+    }
+
+    async function loadVillages() {
+      try {
+        const villages = await api.getVillages();
+        const select = $("animalVillage");
+        (Array.isArray(villages) ? villages : villages.items || []).forEach(v => {
+          const option = document.createElement("option");
+          option.value = v.id;
+          option.textContent = v.name;
+          select.appendChild(option);
+        });
+      } catch (error) {
+        console.error("Village load failed:", error);
+      }
+    }
+
+    async function loadAnimals() {
+      try {
+        const result = await api.getAnimals();
+        const animals = Array.isArray(result) ? result : result.items || result.animals || [];
+        const select = $("animalId");
+        animals.forEach(animal => {
+          const option = document.createElement("option");
+          option.value = animal.id;
+          option.textContent = animal.nickname || animal.name ||
+            animal.ear_tag || animal.tag_id || animal.id;
+          select.appendChild(option);
+        });
+        updateSelectedAnimal();
+      } catch (error) {
+        console.error("Animal load failed:", error);
+      }
+    }
+
+    async function createAnimal() {
+      const nickname = $("animalNickname").value.trim();
+      const species = $("animalSpecies").value;
+      const village_id = $("animalVillage").value;
+      if (!village_id) return showMessage("animalMessage", t("noVillage"), "error");
+
+      try {
+        $("createAnimalButton").disabled = true;
+        const animal = await api.createAnimal({ nickname, species, village_id });
+        const id = animal.id || animal.animal_id;
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = nickname || id;
+        $("animalId").appendChild(option);
+        $("animalId").value = id;
+        $("noTag").checked = false;
+        $("newAnimalFields").classList.add("hidden");
+        updateSelectedAnimal();
+        showMessage("animalMessage", t("animalCreated"), "success");
+      } catch (error) {
+        showMessage("animalMessage", t("animalFailed"), "error");
+      } finally {
+        $("createAnimalButton").disabled = false;
+      }
+    }
+
+    function setupVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        $("micButton").disabled = true;
+        $("recordingStatus").textContent = t("recordingUnsupported");
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = speechLocales[currentLanguage];
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        $("micButton").classList.add("recording");
+        document.querySelector(".voice-panel")?.classList.add("is-recording");
+        $("voiceTitle").textContent = t("listening");
+        $("recordingStatus").textContent = t("listening");
+      };
+
+      recognition.onresult = event => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        $("symptomText").value = transcript.trim();
+      };
+
+      recognition.onerror = () => {
+        $("recordingStatus").textContent = t("recordingError");
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        $("micButton").classList.remove("recording");
+        $("voiceTitle").textContent = t("tapToSpeak");
+        $("recordingStatus").textContent =
+          $("symptomText").value.trim() ? t("recordingStopped") : t("recordingReady");
+      };
+    }
+
+    function toggleRecording() {
+      if (!recognition) return;
+      try {
+        if (isRecording) recognition.stop();
+        else {
+          recognition.lang = speechLocales[currentLanguage];
+          recognition.start();
+        }
+      } catch (error) {
+        $("recordingStatus").textContent = t("recordingError");
+      }
+    }
+
+    async function submitIntake() {
+      const text = $("symptomText").value.trim();
+      const animalId = getSelectedAnimal();
+
+      if (!animalId) {
+        $("animal").scrollIntoView({ behavior:"smooth" });
+        return showMessage("intakeMessage", t("needAnimal"), "error");
+      }
+      if (!text) return showMessage("intakeMessage", t("needReport"), "error");
+
+      try {
+        $("submitIntake").disabled = true;
+        showMessage("intakeMessage", t("sending"));
+        const result = await api.intake(text, animalId, null, currentLanguage);
+        currentCaseId = result.case_id || result.id;
+        if (!currentCaseId) throw new Error("Missing case ID");
+
+        $("heardText").textContent = result.transcript || result.heard_text || text;
+        currentSymptoms = result.symptoms || [];
+        $("symptomChips").innerHTML = "";
+        currentSymptoms.forEach(symptom => {
+          const chip = document.createElement("span");
+          chip.className = "symptom-chip";
+          chip.textContent = typeof symptom === "string" ? symptom : symptom.name || symptom.label;
+          $("symptomChips").appendChild(chip);
+        });
+
+        showSection("confirmationSection");
+        showMessage("intakeMessage", t("reportSent"), "success");
+      } catch (error) {
+        showMessage("intakeMessage", error.message || t("reportFailed"), "error");
+      } finally {
+        $("submitIntake").disabled = false;
+      }
+    }
+
+    async function confirmReport() {
+      if (!currentCaseId) return;
+      try {
+        $("confirmSymptoms").disabled = true;
+        showMessage("confirmationMessage", t("confirming"));
+        const result = await api.confirmCase(currentCaseId, currentSymptoms, []);
+        const level = String(result.level || result.triage_level || "amber").toLowerCase();
+        $("resultCard").className = "result-card " +
+          (["green", "amber", "red"].includes(level) ? level : "amber");
+        $("resultLevel").textContent = level.toUpperCase();
+        $("resultMessage").textContent = result.message || result.guidance || t("reportReady");
+        $("resultReasons").innerHTML = "";
+        (result.reasons || []).forEach(reason => {
+          const li = document.createElement("li");
+          li.textContent = reason;
+          $("resultReasons").appendChild(li);
+        });
+        $("resultNext").textContent = result.next_step || result.next_action || "";
+        showSection("resultSection");
+        showSection("photoSection");
+        showMessage("confirmationMessage", t("confirmed"), "success");
+        loadNotifications();
+      } catch (error) {
+        showMessage("confirmationMessage", t("confirmFailed"), "error");
+      } finally {
+        $("confirmSymptoms").disabled = false;
+      }
+    }
+
+    async function uploadPhoto() {
+      const file = $("animalPhoto").files[0];
+      if (!file) return showMessage("photoMessage", t("selectPhoto"), "error");
+      if (!currentCaseId) return;
+      try {
+        await api.uploadPhoto(currentCaseId, file);
+        showMessage("photoMessage", t("photoUploaded"), "success");
+      } catch (error) {
+        showMessage("photoMessage", t("photoFailed"), "error");
+      }
+    }
+
+    async function loadReminders() {
+      try {
+        const result = await api.getReminders();
+        const reminders = Array.isArray(result) ? result : result.items || result.reminders || [];
+        const list = $("remindersList");
+        list.innerHTML = "";
+        if (!reminders.length) {
+          list.textContent = t("noReminders");
+          return;
+        }
+        reminders.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "reminder-item";
+          const title = document.createElement("strong");
+          title.textContent = item.title || item.message || item.type || "";
+          const detail = document.createElement("span");
+          detail.textContent = item.due_at || item.date || item.description || "";
+          card.append(title, detail);
+          list.appendChild(card);
+        });
+      } catch (error) {
+        $("remindersList").textContent = t("noReminders");
+      }
+    }
+
+    async function loadNotifications() {
+      try {
+        const result = await api.getNotifications();
+        const notifications = Array.isArray(result) ? result : result.items || [];
+        const visit = notifications.find(n =>
+          !n.acknowledged && (
+            String(n.type || "").includes("visit") ||
+            String(n.message || "").toLowerCase().includes("visit")
+          )
+        );
+        if (!visit) return;
+        currentNotificationId = visit.id;
+        currentCaseId = visit.case_id || currentCaseId;
+        $("familyVisitMessage").textContent = visit.message || t("notificationVisit");
+        $("familyVisitSection").classList.remove("hidden");
+      } catch (error) {
+        console.error("Notification polling failed:", error);
+      }
+    }
+
+    async function respondToVisit(visited) {
+      if (!currentCaseId) return;
+      try {
+        await api.familyConfirm(currentCaseId, visited);
+        if (currentNotificationId) {
+          await api.acknowledgeNotification(currentNotificationId);
+        }
+        showMessage("familyResponse", t("visitSaved"), "success");
+        $("familyYes").disabled = true;
+        $("familyNo").disabled = true;
+      } catch (error) {
+        showMessage("familyResponse", t("visitFailed"), "error");
+      }
+    }
+
+    function speakResult() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const speech = new SpeechSynthesisUtterance(
+        [$("resultMessage").textContent, $("resultNext").textContent].join(". ")
+      );
+      speech.lang = speechLocales[currentLanguage];
+      window.speechSynthesis.speak(speech);
+    }
+
+    function setupEvents() {
+      $("language").addEventListener("change", e => applyLanguage(e.target.value));
+      $("settingsLanguage").addEventListener("change", e => applyLanguage(e.target.value));
+      $("themeToggle").addEventListener("click", toggleTheme);
+      $("settingsThemeToggle").addEventListener("click", toggleTheme);
+      $("menuButton").addEventListener("click", openDrawer);
+      $("closeDrawer").addEventListener("click", closeDrawer);
+      $("drawerBackdrop").addEventListener("click", closeDrawer);
+      $("drawerNav")?.addEventListener("click", closeDrawer);
+      document.querySelectorAll(".drawer-link").forEach(link =>
+        link.addEventListener("click", closeDrawer)
+      );
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closeDrawer();
+      });
+      $("logoutButton").addEventListener("click", () => api.logout());
+      $("noTag").addEventListener("change", e =>
+        $("newAnimalFields").classList.toggle("hidden", !e.target.checked)
+      );
+      $("animalId").addEventListener("change", updateSelectedAnimal);
+      $("createAnimalButton").addEventListener("click", createAnimal);
+      $("micButton").addEventListener("click", toggleRecording);
+      $("submitIntake").addEventListener("click", submitIntake);
+      $("confirmSymptoms").addEventListener("click", confirmReport);
+      $("uploadPhotoButton").addEventListener("click", uploadPhoto);
+      $("familyYes").addEventListener("click", () => respondToVisit(true));
+      $("familyNo").addEventListener("click", () => respondToVisit(false));
+      $("speakResult").addEventListener("click", speakResult);
+      $("reportAgain").addEventListener("click", () => {
+        currentCaseId = null;
+        currentSymptoms = [];
+        $("symptomText").value = "";
+        $("confirmationSection").classList.add("hidden");
+        $("resultSection").classList.add("hidden");
+        $("photoSection").classList.add("hidden");
+        $("report").scrollIntoView({ behavior:"smooth" });
+      });
+      $("missedCallButton").addEventListener("click", () => {
+        $("incomingCall").classList.remove("hidden");
+      });
+      $("answerCall").addEventListener("click", () => {
+        $("incomingCall").classList.add("hidden");
+        showMessage("callMessage", t("simulatedCall"), "success");
+      });
+      window.addEventListener("online", () => {
+        $("offlineBanner").classList.add("hidden");
+        if (api.flushOfflineQueue) api.flushOfflineQueue();
+      });
+      window.addEventListener("offline", () => $("offlineBanner").classList.remove("hidden"));
+    }
+
+    async function initialisePage() {
+      try {
+        await api.requireRole(["farmer"]);
+        applyLanguage(currentLanguage);
+        applyTheme(currentTheme);
+        setupEvents();
+        setupVoice();
+        await loadProfile();
+        await loadVillages();
+        await loadAnimals();
+        await loadReminders();
+        await loadNotifications();
+        setInterval(loadNotifications, 10000);
+        if (!navigator.onLine) $("offlineBanner").classList.remove("hidden");
+      } catch (error) {
+        console.error("Farmer page initialization failed:", error);
+      }
+    }
+
+    initialisePage();
+  })();
+  </script>
+</body>
+</html>
