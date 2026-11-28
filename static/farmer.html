@@ -544,105 +544,174 @@
     }
 
     async function loadVillages() {
-      try {
-        const villages = await api.getVillages();
-        const select = $("animalVillage");
-        (Array.isArray(villages) ? villages : villages.items || []).forEach(v => {
-          const option = document.createElement("option");
-          option.value = v.id;
-          option.textContent = v.name;
-          select.appendChild(option);
-        });
-      } catch (error) {
-        console.error("Village load failed:", error);
-      }
+  try {
+    const [result, user] = await Promise.all([
+      api.getVillages(),
+      api.getCurrentUser()
+    ]);
+
+    const select = $("animalVillage");
+    const villages = Array.isArray(result)
+      ? result
+      : result.items || [];
+
+    select.innerHTML = "";
+
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = t("chooseVillage");
+    select.appendChild(option);
+
+    const ownVillage = villages.find(
+      village => village.village_id === user.village_id
+    );
+
+    if (ownVillage) {
+      const ownOption = document.createElement("option");
+      ownOption.value = ownVillage.village_id;
+      ownOption.textContent = ownVillage.name;
+      select.appendChild(ownOption);
+      select.value = ownVillage.village_id;
+    } else {
+      console.error("Assigned village not found:", user.village_id);
+      showMessage("animalMessage", "Your assigned village could not be loaded.", "error");
     }
+
+  } catch (error) {
+    console.error("Village load failed:", error);
+    showMessage("animalMessage", "Could not load your village.", "error");
+  }
+}
 
     async function loadAnimals() {
-      try {
-        const result = await api.getAnimals();
-        const animals = Array.isArray(result) ? result : result.items || result.animals || [];
-        const select = $("animalId");
-        animals.forEach(animal => {
-          const option = document.createElement("option");
-          option.value = animal.id;
-          option.textContent = animal.nickname || animal.name ||
-            animal.ear_tag || animal.tag_id || animal.id;
-          select.appendChild(option);
-        });
-        updateSelectedAnimal();
-      } catch (error) {
-        console.error("Animal load failed:", error);
-      }
-    }
+  // The current backend does not provide GET /animals.
+  // Animals created during this session are added directly
+  // to the dropdown by createAnimal().
+  updateSelectedAnimal();
+}
 
     async function createAnimal() {
-      const nickname = $("animalNickname").value.trim();
-      const species = $("animalSpecies").value;
-      const village_id = $("animalVillage").value;
-      if (!village_id) return showMessage("animalMessage", t("noVillage"), "error");
+  const nickname = $("animalNickname").value.trim();
+  const species = $("animalSpecies").value;
+  const village_id = $("animalVillage").value;
 
-      try {
-        $("createAnimalButton").disabled = true;
-        const animal = await api.createAnimal({ nickname, species, village_id });
-        const id = animal.id || animal.animal_id;
-        const option = document.createElement("option");
-        option.value = id;
-        option.textContent = nickname || id;
-        $("animalId").appendChild(option);
-        $("animalId").value = id;
-        $("noTag").checked = false;
-        $("newAnimalFields").classList.add("hidden");
-        updateSelectedAnimal();
-        showMessage("animalMessage", t("animalCreated"), "success");
-      } catch (error) {
-        showMessage("animalMessage", t("animalFailed"), "error");
-      } finally {
-        $("createAnimalButton").disabled = false;
-      }
+  if (!nickname) {
+    return showMessage("animalMessage", "Please enter an animal name.", "error");
+  }
+
+  if (!village_id) {
+    return showMessage("animalMessage", t("noVillage"), "error");
+  }
+
+  const button = $("createAnimalButton");
+
+  try {
+    button.disabled = true;
+    button.textContent = t("sending");
+
+    const result = await api.createAnimal({
+      nickname,
+      species,
+      village_id
+    });
+
+    const animal = result.animal || result;
+    const id = animal.animal_id || animal.id;
+
+    if (!id) {
+      throw new Error("Animal was created but its ID was not returned.");
     }
 
-    function setupVoice() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        $("micButton").disabled = true;
-        $("recordingStatus").textContent = t("recordingUnsupported");
-        return;
-      }
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = animal.nickname || nickname || id;
 
-      recognition = new SpeechRecognition();
-      recognition.lang = speechLocales[currentLanguage];
-      recognition.interimResults = true;
-      recognition.continuous = false;
+    $("animalId").appendChild(option);
+    $("animalId").value = id;
+    $("noTag").checked = false;
+    $("newAnimalFields").classList.add("hidden");
 
-      recognition.onstart = () => {
-        isRecording = true;
-        $("micButton").classList.add("recording");
-        document.querySelector(".voice-panel")?.classList.add("is-recording");
-        $("voiceTitle").textContent = t("listening");
-        $("recordingStatus").textContent = t("listening");
-      };
+    updateSelectedAnimal();
 
-      recognition.onresult = event => {
-        let transcript = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-        }
-        $("symptomText").value = transcript.trim();
-      };
+    showMessage("animalMessage", t("animalCreated"), "success");
 
-      recognition.onerror = () => {
-        $("recordingStatus").textContent = t("recordingError");
-      };
+  } catch (error) {
+    console.error("Animal creation failed:", error);
+    showMessage("animalMessage", error.message || t("animalFailed"), "error");
 
-      recognition.onend = () => {
-        isRecording = false;
-        $("micButton").classList.remove("recording");
-        $("voiceTitle").textContent = t("tapToSpeak");
-        $("recordingStatus").textContent =
-          $("symptomText").value.trim() ? t("recordingStopped") : t("recordingReady");
-      };
+  } finally {
+    button.disabled = false;
+    button.textContent = t("saveAnimal");
+  }
+}
+
+    
+function setupVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  const micButton = $("micButton");
+  const voiceTitle = $("voiceTitle");
+  const voiceHint = $("voiceHint");
+  const recordingStatus = $("recordingStatus");
+
+  if (!SpeechRecognition) {
+    micButton.disabled = true;
+    micButton.classList.add("voice-unavailable");
+    micButton.setAttribute("aria-label", "Voice input unavailable");
+
+    voiceTitle.textContent = "Prefer speaking?";
+    voiceHint.textContent =
+      "Voice typing isn't available in this browser. You can still describe your animal's symptoms below using text.";
+
+    recordingStatus.textContent =
+      "Please type your report in the box below.";
+
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = speechLocales[currentLanguage];
+  recognition.interimResults = true;
+  recognition.continuous = false;
+
+  recognition.onstart = () => {
+    isRecording = true;
+    micButton.classList.add("recording");
+    document.querySelector(".voice-panel")?.classList.add("is-recording");
+
+    voiceTitle.textContent = t("listening");
+    recordingStatus.textContent = t("listening");
+  };
+
+  recognition.onresult = event => {
+    let transcript = "";
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
     }
+
+    $("symptomText").value = transcript.trim();
+  };
+
+  recognition.onerror = event => {
+    console.error("Speech recognition error:", event.error);
+    recordingStatus.textContent = t("recordingError");
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    micButton.classList.remove("recording");
+    document.querySelector(".voice-panel")?.classList.remove("is-recording");
+
+    voiceTitle.textContent = t("tapToSpeak");
+
+    recordingStatus.textContent = $("symptomText").value.trim()
+      ? t("recordingStopped")
+      : t("recordingReady");
+  };
+}
+
 
     function toggleRecording() {
       if (!recognition) return;
@@ -693,46 +762,79 @@
       }
     }
 
-    async function confirmReport() {
-      if (!currentCaseId) return;
-      try {
-        $("confirmSymptoms").disabled = true;
-        showMessage("confirmationMessage", t("confirming"));
-        const result = await api.confirmCase(currentCaseId, currentSymptoms, []);
-        const level = String(result.level || result.triage_level || "amber").toLowerCase();
-        $("resultCard").className = "result-card " +
-          (["green", "amber", "red"].includes(level) ? level : "amber");
-        $("resultLevel").textContent = level.toUpperCase();
-        $("resultMessage").textContent = result.message || result.guidance || t("reportReady");
-        $("resultReasons").innerHTML = "";
-        (result.reasons || []).forEach(reason => {
-          const li = document.createElement("li");
-          li.textContent = reason;
-          $("resultReasons").appendChild(li);
-        });
-        $("resultNext").textContent = result.next_step || result.next_action || "";
-        showSection("resultSection");
-        showSection("photoSection");
-        showMessage("confirmationMessage", t("confirmed"), "success");
-        loadNotifications();
-      } catch (error) {
-        showMessage("confirmationMessage", t("confirmFailed"), "error");
-      } finally {
-        $("confirmSymptoms").disabled = false;
-      }
+    
+async function confirmReport() {
+  if (!currentCaseId) return;
+
+  const button = $("confirmSymptoms");
+
+  try {
+    button.disabled = true;
+    showMessage("confirmationMessage", t("confirming"));
+
+    const result = await api.confirmCase(
+      currentCaseId,
+      currentSymptoms,
+      []
+    );
+
+    // Never display a queued request as a completed triage.
+    if (result.offline || result.queued) {
+      showMessage(
+        "confirmationMessage",
+        result.message || "Confirmation is waiting for a connection.",
+        "error"
+      );
+      return;
     }
 
-    async function uploadPhoto() {
-      const file = $("animalPhoto").files[0];
-      if (!file) return showMessage("photoMessage", t("selectPhoto"), "error");
-      if (!currentCaseId) return;
-      try {
-        await api.uploadPhoto(currentCaseId, file);
-        showMessage("photoMessage", t("photoUploaded"), "success");
-      } catch (error) {
-        showMessage("photoMessage", t("photoFailed"), "error");
-      }
+    const rawLevel = result.level || result.triage_level;
+
+    // Do not invent a triage level if the backend omitted it.
+    if (!rawLevel) {
+      throw new Error("The server did not return a triage level.");
     }
+
+    const level = String(rawLevel).toLowerCase();
+
+    if (!["green", "amber", "red"].includes(level)) {
+      throw new Error("The server returned an invalid triage level.");
+    }
+
+    $("resultCard").className = "result-card " + level;
+    $("resultLevel").textContent = level.toUpperCase();
+    $("resultMessage").textContent =
+      result.message || result.guidance || t("reportReady");
+
+    $("resultReasons").innerHTML = "";
+
+    (result.reasons || []).forEach(reason => {
+      const li = document.createElement("li");
+      li.textContent = reason;
+      $("resultReasons").appendChild(li);
+    });
+
+    $("resultNext").textContent =
+      result.next_step || result.next_action || "";
+
+    showSection("resultSection");
+    showSection("photoSection");
+    showMessage("confirmationMessage", t("confirmed"), "success");
+
+    loadNotifications();
+
+  } catch (error) {
+    console.error("Triage confirmation failed:", error);
+    showMessage(
+      "confirmationMessage",
+      error.message || t("confirmFailed"),
+      "error"
+    );
+  } finally {
+    button.disabled = false;
+  }
+}
+
 
     async function loadReminders() {
       try {

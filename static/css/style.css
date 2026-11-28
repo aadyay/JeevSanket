@@ -964,3 +964,13 @@ body.dark-theme {
     transition-duration: .01ms !important;
   }
 }
+/* Friendly fallback when browser speech recognition is unavailable */
+.mic-button.voice-unavailable {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.35);
+}
+
+.voice-panel:not(.is-recording) .recording-status {
+    line-height: 1.6;
+}
