@@ -1,0 +1,570 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JeevSanket | Demo Control Centre</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        body {
+            background: #f4f6f1;
+            color: #26352c;
+        }
+
+        .demo-shell {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 32px 22px 60px;
+        }
+
+        .demo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .demo-header h1 {
+            margin: 5px 0;
+            font-size: clamp(26px, 4vw, 36px);
+        }
+
+        .demo-eyebrow {
+            color: #64816b;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .demo-badge {
+            background: #e3eee1;
+            color: #416c48;
+            border-radius: 30px;
+            padding: 9px 15px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .demo-card {
+            background: white;
+            border: 1px solid #e1e8df;
+            border-radius: 18px;
+            padding: 23px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(30, 55, 35, .045);
+        }
+
+        .demo-card h2 {
+            margin: 0 0 8px;
+            font-size: 19px;
+        }
+
+        .demo-muted {
+            color: #758078;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .demo-grid,
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .role-card {
+            border: 1px solid #e2e9e0;
+            border-radius: 14px;
+            padding: 18px;
+            background: #fbfcfa;
+        }
+
+        .role-card h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+        }
+
+        .role-card p {
+            color: #758078;
+            font-size: 12px;
+            min-height: 35px;
+        }
+
+        .demo-button {
+            border: 0;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .demo-primary {
+            background: #456f50;
+            color: white;
+        }
+
+        .demo-secondary {
+            background: #e8eee5;
+            color: #416348;
+        }
+
+        .demo-danger {
+            background: #f8e9e5;
+            color: #9c493b;
+        }
+
+        .demo-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .clock-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            background: #edf3e9;
+            border-radius: 14px;
+            padding: 19px;
+            margin-top: 18px;
+        }
+
+        .clock-value {
+            font-size: 23px;
+            font-weight: 800;
+            color: #416b49;
+        }
+
+        .checklist {
+            display: grid;
+            gap: 13px;
+            margin-top: 18px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px;
+            background: #fafbf9;
+            border: 1px solid #e8ece6;
+            border-radius: 12px;
+        }
+
+        .check-item input {
+            margin-top: 4px;
+            width: 17px;
+            height: 17px;
+            accent-color: #4d7956;
+        }
+
+        .check-item label {
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        .check-item strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .check-item span {
+            display: block;
+            font-size: 12px;
+            color: #788178;
+            margin-top: 3px;
+        }
+
+        .progress-track {
+            height: 9px;
+            background: #e9eee7;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 15px 0 8px;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #56805c;
+            transition: width .2s;
+        }
+
+        .demo-message {
+            margin-top: 13px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f0f4ed;
+            color: #48664c;
+            font-size: 13px;
+        }
+
+        .demo-message.error {
+            background: #f9e9e5;
+            color: #984b40;
+        }
+
+        .demo-footer {
+            color: #879087;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 28px;
+        }
+
+        @media (max-width: 700px) {
+            .demo-grid,
+            .control-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .demo-shell {
+                padding: 22px 14px 40px;
+            }
+
+            .demo-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main class="demo-shell">
+
+    <header class="demo-header">
+        <div>
+            <div class="demo-eyebrow">JEEVSANKET · REHEARSAL MODE</div>
+            <h1>Demo Control Centre</h1>
+            <p class="demo-muted">
+                Manage the prototype demonstration and track the golden path.
+            </p>
+        </div>
+        <span class="demo-badge">SIMULATED ENVIRONMENT</span>
+    </header>
+
+    <section class="demo-card">
+        <h2>Role quick access</h2>
+        <p class="demo-muted">
+            Sign in using the existing demonstration accounts.
+        </p>
+
+        <div class="demo-grid">
+            <article class="role-card">
+                <h3>Farmer</h3>
+                <p>Report symptoms and follow animal health cases.</p>
+                <button class="demo-button demo-primary" id="farmerLogin">
+                    Open Farmer
+                </button>
+            </article>
+
+            <article class="role-card">
+                <h3>Paravet</h3>
+                <p>Review assigned cases and record field visits.</p>
+                <button class="demo-button demo-primary" id="paravetLogin">
+                    Open Paravet
+                </button>
+            </article>
+
+            <article class="role-card">
+                <h3>Union</h3>
+                <p>Authenticate as Union to unlock demo controls.</p>
+                <button class="demo-button demo-primary" id="unionLogin">
+                    Unlock Union Controls
+                </button>
+            </article>
+        </div>
+    </section>
+
+    <section class="demo-card">
+        <h2>Simulation controls</h2>
+        <p class="demo-muted">
+            These controls change the shared demo environment.
+            Only an authenticated Union account can use them.
+        </p>
+
+        <div id="controlAccess" class="demo-message">
+            Login as Union to unlock simulation controls.
+        </div>
+
+        <div class="control-grid">
+            <div>
+                <h3>Fast-forward</h3>
+                <p class="demo-muted">Advance the simulated clock by one day.</p>
+                <button class="demo-button demo-primary" id="fastForwardButton" disabled>
+                    +1 Day
+                </button>
+            </div>
+
+            <div>
+                <h3>Seed outbreak</h3>
+                <p class="demo-muted">Create the simulated outbreak alert.</p>
+                <button class="demo-button demo-secondary" id="seedButton" disabled>
+                    Seed Outbreak
+                </button>
+            </div>
+
+            <div>
+                <h3>Reset environment</h3>
+                <p class="demo-muted">Reset the demo database to its seed state.</p>
+                <button class="demo-button demo-danger" id="resetButton" disabled>
+                    Reset Demo
+                </button>
+            </div>
+        </div>
+
+        <div class="clock-panel">
+            <div>
+                <div class="demo-muted">Current browser clock</div>
+                <div class="clock-value" id="demoClock">Not connected</div>
+            </div>
+            <span class="demo-muted">
+                This is your browser time, not the backend simulated clock.
+            </span>
+        </div>
+
+        <div class="demo-message" id="demoMessage" role="status" hidden></div>
+    </section>
+
+    <section class="demo-card">
+        <h2>Golden path rehearsal</h2>
+        <p class="demo-muted">
+            Tick each step as the team demonstrates it.
+            Progress is saved in this browser.
+        </p>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <p class="demo-muted" id="progressText">0 of 11 steps completed</p>
+        <div class="checklist" id="checklist"></div>
+    </section>
+
+    <footer class="demo-footer">
+        JeevSanket · This is guidance, not a diagnosis.
+    </footer>
+
+</main>
+
+<script src="/static/js/api.js"></script>
+
+<script>
+(() => {
+    const DEMO_KEY = "jeevsanket_demo_checklist";
+
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get("demo") !== "1") {
+        document.body.innerHTML =
+            "<main style='padding:40px;font-family:Arial'>" +
+            "<h2>Demo mode is disabled</h2>" +
+            "<p>Open this page using ?demo=1.</p>" +
+            "<a href='/static/login.html'>Return to login</a>" +
+            "</main>";
+        return;
+    }
+
+    const steps = [
+        ["Farmer reports symptoms", "Submit a voice or text health report."],
+        ["Symptoms are confirmed", "Review the captured symptoms and confirmation."],
+        ["Rules-based triage", "Show the green, amber or red triage result."],
+        ["Animal record is linked", "Select an ear-tagged or temporary animal."],
+        ["Paravet receives the case", "Show the assigned case in the paravet queue."],
+        ["Paravet completes field action", "Acknowledge and record visit or escalation."],
+        ["Farmer confirms the visit", "Demonstrate the family visit confirmation."],
+        ["Union reviews the case", "Show the case and relevant alert."],
+        ["Outbreak alert is displayed", "Demonstrate the simulated outbreak alert."],
+        ["Payout is reviewed", "Show the simulated payout approval workflow."],
+        ["Animal history is available", "Open the animal record and claim-ready PDF."]
+    ];
+
+    const checklist = document.getElementById("checklist");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const message = document.getElementById("demoMessage");
+    const controlAccess = document.getElementById("controlAccess");
+
+    const controlButtons = [
+        document.getElementById("fastForwardButton"),
+        document.getElementById("seedButton"),
+        document.getElementById("resetButton")
+    ];
+
+    function setControlsEnabled(enabled) {
+        controlButtons.forEach(button => {
+            button.disabled = !enabled;
+        });
+    }
+
+    function showMessage(text, isError = false) {
+        message.textContent = text;
+        message.classList.toggle("error", isError);
+        message.hidden = false;
+    }
+
+    function readProgress() {
+        try {
+            return JSON.parse(localStorage.getItem(DEMO_KEY)) || [];
+        } catch {
+            return [];
+        }
+    }
+
+    function updateProgress() {
+        const completed = checklist.querySelectorAll("input:checked").length;
+        const percent = (completed / steps.length) * 100;
+
+        progressFill.style.width = percent + "%";
+        progressText.textContent =
+            completed + " of " + steps.length + " steps completed";
+    }
+
+    const saved = readProgress();
+
+    steps.forEach((step, index) => {
+        const item = document.createElement("div");
+        item.className = "check-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.id = "step-" + index;
+        checkbox.checked = saved.includes(index);
+
+        const label = document.createElement("label");
+        label.htmlFor = checkbox.id;
+
+        const title = document.createElement("strong");
+        title.textContent = (index + 1) + ". " + step[0];
+
+        const description = document.createElement("span");
+        description.textContent = step[1];
+
+        label.append(title, description);
+        item.append(checkbox, label);
+        checklist.appendChild(item);
+
+        checkbox.addEventListener("change", () => {
+            const completed = [...checklist.querySelectorAll("input:checked")]
+                .map(input => Number(input.id.replace("step-", "")));
+
+            localStorage.setItem(DEMO_KEY, JSON.stringify(completed));
+            updateProgress();
+        });
+    });
+
+    updateProgress();
+
+    const demoAccounts = {
+        farmer: {
+            username: "9000000001",
+            password: "demo123",
+            destination: "/static/farmer.html"
+        },
+        paravet: {
+            username: "9100000001",
+            password: "demo123",
+            destination: "/static/paravet.html"
+        },
+        union: {
+            username: "9200000001",
+            password: "demo123"
+        }
+    };
+
+    async function quickLogin(role) {
+        const account = demoAccounts[role];
+
+        try {
+            const user = await JeevSanketAPI.login(
+                account.username,
+                account.password
+            );
+
+            if (!user || user.role !== role) {
+                throw new Error("The account returned an unexpected role.");
+            }
+
+            if (role === "union") {
+                setControlsEnabled(true);
+                controlAccess.textContent =
+                    "Authenticated as Union. Simulation controls are unlocked.";
+                controlAccess.classList.remove("error");
+                showMessage("Union demo access granted.");
+                return;
+            }
+
+            window.location.href = account.destination;
+
+        } catch (error) {
+            showMessage(error.message || "Login failed.", true);
+        }
+    }
+
+    document.getElementById("farmerLogin").onclick =
+        () => quickLogin("farmer");
+
+    document.getElementById("paravetLogin").onclick =
+        () => quickLogin("paravet");
+
+    document.getElementById("unionLogin").onclick =
+        () => quickLogin("union");
+
+    async function runControl(buttonId, action, successMessage) {
+        const button = document.getElementById(buttonId);
+
+        if (!window.confirm("Are you sure you want to continue?")) return;
+
+        button.disabled = true;
+
+        try {
+            const result = await action();
+            showMessage(result.message || successMessage);
+        } catch (error) {
+            showMessage(error.message || "The operation failed.", true);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    document.getElementById("fastForwardButton").onclick = () =>
+        runControl(
+            "fastForwardButton",
+            () => JeevSanketAPI.fastForward(1),
+            "Fast-forward request completed."
+        );
+
+    document.getElementById("seedButton").onclick = () =>
+        runControl(
+            "seedButton",
+            () => JeevSanketAPI.seedOutbreak(),
+            "Simulated outbreak request completed."
+        );
+
+    document.getElementById("resetButton").onclick = () => {
+        if (!window.confirm(
+            "Reset the demo environment? This may clear existing demo data."
+        )) return;
+
+        runControl(
+            "resetButton",
+            () => JeevSanketAPI.resetDemo(),
+            "Demo reset request completed."
+        );
+    };
+
+    document.getElementById("demoClock").textContent =
+        new Date().toLocaleString();
+
+    setControlsEnabled(false);
+
+})();
+</script>
+</body>
+</html>

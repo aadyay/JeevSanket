@@ -1,0 +1,655 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animal Record | JeevSanket</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+
+  <style>
+    .record-main {
+      width: min(1100px, 92%);
+      margin: 38px auto 60px;
+    }
+
+    .record-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .record-header h1 {
+      margin: 6px 0;
+    }
+
+    .record-panel {
+      background: var(--surface, #fffefa);
+      border: 1px solid var(--border, #e5e3d8);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow, 0 12px 34px rgba(44,57,39,.07));
+    }
+
+    .record-panel h2 {
+      margin-top: 0;
+    }
+
+    .record-search {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .record-search input {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 15px;
+      border: 1px solid var(--border, #ddd);
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    .record-button {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      background: var(--green, #416b49);
+      color: white;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .record-button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .record-button.secondary {
+      background: var(--green-soft, #e6eee3);
+      color: var(--green-dark, #2e5037);
+    }
+
+    .animal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+    }
+
+    .animal-field {
+      padding: 15px;
+      background: var(--surface-soft, #f0eee3);
+      border-radius: 12px;
+    }
+
+    .animal-field small {
+      display: block;
+      color: var(--muted, #788174);
+      margin-bottom: 5px;
+    }
+
+    .animal-field strong {
+      overflow-wrap: anywhere;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 30px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--border, #e5e3d8);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 0 0 24px 12px;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -26px;
+      top: 2px;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green-soft, #e6eee3);
+      font-size: 13px;
+    }
+
+    .timeline-card {
+      padding: 15px;
+      border: 1px solid var(--border, #e5e3d8);
+      border-radius: 12px;
+    }
+
+    .timeline-card p {
+      margin: 7px 0;
+    }
+
+    .muted {
+      color: var(--muted, #788174);
+      font-size: 13px;
+    }
+
+    .reminder-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .reminder-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      align-items: center;
+      padding: 14px;
+      background: var(--surface-soft, #f0eee3);
+      border-radius: 12px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: var(--green-soft, #e6eee3);
+      color: var(--green-dark, #2e5037);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .record-message {
+      padding: 13px 15px;
+      border-radius: 10px;
+      margin: 15px 0;
+      background: var(--surface-soft, #f0eee3);
+    }
+
+    .record-message.error {
+      color: var(--danger, #a94438);
+    }
+
+    .record-message.hidden {
+      display: none;
+    }
+
+    .record-disclaimer {
+      font-size: 13px;
+      color: var(--muted, #788174);
+      margin-top: 18px;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+      .record-panel {
+        padding: 18px;
+      }
+
+      .reminder-item {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="farmer-topbar">
+    <div class="brand">
+      <span>JeevSanket</span>
+      <small>Livestock care</small>
+    </div>
+
+    <button
+      type="button"
+      class="menu-button"
+      id="menuButton"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+    >
+      ☰
+    </button>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <aside class="side-drawer" id="sideDrawer">
+    <div class="drawer-heading">
+      <div class="brand">
+        <span>JeevSanket</span>
+        <small>Farmer navigation</small>
+      </div>
+      <button type="button" id="closeDrawer" aria-label="Close menu">×</button>
+    </div>
+
+    <nav class="drawer-nav" id="drawerNav">
+      <a href="/static/farmer.html#home" class="drawer-link">Home</a>
+      <a href="/static/farmer.html#report" class="drawer-link">Report health</a>
+      <a href="/static/farmer.html#animal" class="drawer-link">My animal</a>
+      <a href="/static/animal.html" class="drawer-link">Health records</a>
+      <a href="/static/farmer.html#reminders" class="drawer-link">Reminders</a>
+    </nav>
+
+    <button type="button" class="logout-button" id="logoutButton">
+      Log out
+    </button>
+  </aside>
+
+
+  <main class="record-main">
+    <section class="record-header">
+      <div>
+        <span class="eyebrow">ANIMAL HEALTH HISTORY</span>
+        <h1>Animal Record</h1>
+        <p class="muted">View animal details, health events and reminders.</p>
+      </div>
+      <div class="record-actions">
+        <button class="record-button" id="downloadPdf" disabled>
+          Download claim-ready PDF
+        </button>
+      </div>
+    </section>
+
+    <section class="record-panel">
+      <h2>Find an animal</h2>
+      <form class="record-search" id="animalSearchForm">
+        <input
+          id="animalIdInput"
+          type="text"
+          placeholder="Enter animal ID, e.g. TAG001"
+          autocomplete="off"
+          required
+        >
+        <button class="record-button" type="submit" id="loadButton">
+          Load record
+        </button>
+      </form>
+      <div id="recordMessage" class="record-message hidden" role="status"></div>
+    </section>
+
+    <div id="recordContent" hidden>
+      <section class="record-panel">
+        <span class="eyebrow">ANIMAL PROFILE</span>
+        <h2 id="animalName">Animal details</h2>
+        <div class="animal-grid">
+          <div class="animal-field">
+            <small>Animal ID</small>
+            <strong id="animalId">—</strong>
+          </div>
+          <div class="animal-field">
+            <small>Identification type</small>
+            <strong id="animalIdType">—</strong>
+          </div>
+          <div class="animal-field">
+            <small>Species</small>
+            <strong id="animalSpecies">—</strong>
+          </div>
+          <div class="animal-field">
+            <small>Village ID</small>
+            <strong id="animalVillage">—</strong>
+          </div>
+          <div class="animal-field">
+            <small>Record created</small>
+            <strong id="animalCreated">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="record-panel">
+        <span class="eyebrow">HEALTH HISTORY</span>
+        <h2>Animal timeline</h2>
+        <div id="timeline" class="timeline"></div>
+      </section>
+
+      <section class="record-panel">
+        <span class="eyebrow">UPCOMING CARE</span>
+        <h2>Reminders</h2>
+        <div id="reminderList" class="reminder-list"></div>
+      </section>
+
+      <section class="record-panel">
+        <span class="eyebrow">CLAIM INFORMATION</span>
+        <h2>Claim deadline</h2>
+        <div id="claimCountdown" class="record-message">
+          No claim deadline reminder is currently recorded for this animal.
+        </div>
+        <p class="record-disclaimer">
+          Please check your policy wording for claim eligibility and deadlines.
+          This record is a summary of available prototype data.
+        </p>
+      </section>
+
+      <section class="record-panel">
+        <span class="eyebrow">PHOTO RECORDS</span>
+        <h2>Animal photos</h2>
+        <div id="photoRecords" class="muted">
+          No stored photo attachments are available.
+        </div>
+      </section>
+
+      <p class="record-disclaimer">
+        This is guidance, not a diagnosis.
+      </p>
+    </div>
+  </main>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    const api = window.JeevSanketAPI;
+    const $ = id => document.getElementById(id);
+
+    let currentAnimalId = null;
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function formatDate(value) {
+      if (!value) return "Date unavailable";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return escapeHTML(value);
+      return date.toLocaleString();
+    }
+
+    function showMessage(message, isError = false) {
+      const element = $("recordMessage");
+      element.textContent = message;
+      element.classList.remove("hidden", "error");
+      if (isError) element.classList.add("error");
+    }
+
+    function eventIcon(type) {
+      const value = String(type || "").toLowerCase();
+
+      if (value.includes("case")) return "🩺";
+      if (value.includes("photo")) return "📷";
+      if (value.includes("visit")) return "🚶";
+      if (value.includes("vaccine")) return "💉";
+      if (value.includes("reminder")) return "🔔";
+
+      return "📋";
+    }
+
+    function renderAnimal(animal) {
+      $("animalName").textContent = animal.nickname || "Animal record";
+      $("animalId").textContent = animal.animal_id || "—";
+      $("animalIdType").textContent = animal.id_type || "—";
+      $("animalSpecies").textContent = animal.species || "—";
+      $("animalVillage").textContent = animal.village_id || "—";
+      $("animalCreated").textContent = formatDate(animal.created_at);
+    }
+
+    function renderTimeline(events) {
+      const container = $("timeline");
+
+      if (!events.length) {
+        container.innerHTML =
+          '<p class="muted">No health events have been recorded for this animal yet.</p>';
+        return;
+      }
+
+      const sorted = [...events].sort((a, b) =>
+        new Date(b.created_at || 0) - new Date(a.created_at || 0)
+      );
+
+      container.innerHTML = sorted.map(event => {
+        const type = escapeHTML(event.type || "Record");
+        const detail = escapeHTML(event.detail || "No additional details.");
+        const hasPhoto = Boolean(event.photo_path);
+
+        return `
+          <article class="timeline-item">
+            <span class="timeline-dot">${eventIcon(event.type)}</span>
+            <div class="timeline-card">
+              <strong>${type}</strong>
+              <p>${detail}</p>
+              <span class="muted">${formatDate(event.created_at)}</span>
+              ${hasPhoto
+                ? '<p class="muted">A photo reference exists, but image retrieval is not currently supported.</p>'
+                : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      const photoEvents = events.filter(event =>
+        Boolean(event.photo_path)
+      );
+
+      $("photoRecords").textContent = photoEvents.length
+        ? `${photoEvents.length} photo reference(s) recorded. The current backend does not provide a way to retrieve and display these image files.`
+        : "No stored photo attachments are available.";
+    }
+
+    function renderReminders(reminders) {
+      const container = $("reminderList");
+
+      if (!reminders.length) {
+        container.innerHTML =
+          '<p class="muted">No reminders are currently recorded for this animal.</p>';
+        return;
+      }
+
+      const sorted = [...reminders].sort((a, b) =>
+        new Date(a.due_at || 0) - new Date(b.due_at || 0)
+      );
+
+      container.innerHTML = sorted.map(reminder => `
+        <div class="reminder-item">
+          <div>
+            <strong>${escapeHTML(reminder.kind || "Care reminder")}</strong>
+            <div class="muted">Due: ${formatDate(reminder.due_at)}</div>
+          </div>
+          <span class="status-pill">${escapeHTML(reminder.status || "pending")}</span>
+        </div>
+      `).join("");
+
+      const claimReminder = reminders.find(reminder =>
+        String(reminder.kind || "").toLowerCase().includes("claim")
+      );
+
+      if (!claimReminder || !claimReminder.due_at) {
+        $("claimCountdown").textContent =
+          "No claim deadline reminder is currently recorded for this animal.";
+        return;
+      }
+
+      const due = new Date(claimReminder.due_at);
+      const now = new Date();
+      const days = Math.ceil((due - now) / (1000 * 60 * 60 * 24));
+
+      if (Number.isNaN(due.getTime())) {
+        $("claimCountdown").textContent =
+          `Claim reminder recorded: ${claimReminder.due_at}`;
+      } else if (days > 0) {
+        $("claimCountdown").textContent =
+          `${days} day(s) until the recorded claim reminder date (${due.toLocaleDateString()}).`;
+      } else if (days === 0) {
+        $("claimCountdown").textContent =
+          "The recorded claim reminder date is today.";
+      } else {
+        $("claimCountdown").textContent =
+          `The recorded claim reminder date passed ${Math.abs(days)} day(s) ago.`;
+      }
+    }
+
+    async function loadRecord(animalId) {
+      if (!animalId.trim()) {
+        showMessage("Please enter an animal ID.", true);
+        return;
+      }
+
+      $("loadButton").disabled = true;
+      $("loadButton").textContent = "Loading...";
+      $("recordContent").hidden = true;
+      $("downloadPdf").disabled = true;
+      $("recordMessage").classList.add("hidden");
+
+      try {
+        const [animal, history] = await Promise.all([
+          api.getAnimal(animalId.trim()),
+          api.getAnimalHistory(animalId.trim())
+        ]);
+
+        if (!animal || !animal.animal_id) {
+          throw new Error("Animal record was not found.");
+        }
+
+        currentAnimalId = animal.animal_id;
+
+        renderAnimal(animal);
+
+        const events = Array.isArray(history.events)
+          ? history.events
+          : [];
+
+        const reminders = Array.isArray(history.reminders)
+          ? history.reminders
+          : [];
+
+        renderTimeline(events);
+        renderReminders(reminders);
+
+        $("recordContent").hidden = false;
+        $("downloadPdf").disabled = false;
+        showMessage("Animal record loaded successfully.");
+      } catch (error) {
+        console.error("Animal record loading failed:", error);
+        showMessage(error.message || "Could not load this animal record.", true);
+      } finally {
+        $("loadButton").disabled = false;
+        $("loadButton").textContent = "Load record";
+      }
+    }
+
+    async function downloadClaimPdf() {
+      if (!currentAnimalId) return;
+
+      const button = $("downloadPdf");
+      button.disabled = true;
+      button.textContent = "Preparing PDF...";
+
+      try {
+        const token = api.getToken();
+
+        if (!token) {
+          throw new Error("Your session has expired. Please log in again.");
+        }
+
+        const response = await fetch(api.claimPdfUrl(currentAnimalId), {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        if (!response.ok) {
+          let message = "Could not generate the claim-ready PDF.";
+          try {
+            const data = await response.json();
+            message = data.detail || message;
+          } catch {}
+          throw new Error(message);
+        }
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `JeevSanket-${currentAnimalId}-record.pdf`;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error("PDF download failed:", error);
+        showMessage(error.message || "PDF download failed.", true);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Download claim-ready PDF";
+      }
+    }
+
+    $("animalSearchForm").addEventListener("submit", event => {
+      event.preventDefault();
+      loadRecord($("animalIdInput").value);
+    });
+
+    $("downloadPdf").addEventListener("click", downloadClaimPdf);
+
+    function openDrawer() {
+      $("sideDrawer").classList.add("open");
+      $("drawerBackdrop").classList.add("show");
+      $("menuButton").setAttribute("aria-expanded", "true");
+    }
+
+    function closeDrawer() {
+      $("sideDrawer").classList.remove("open");
+      $("drawerBackdrop").classList.remove("show");
+      $("menuButton").setAttribute("aria-expanded", "false");
+    }
+
+    function setupNavigation() {
+      $("menuButton").addEventListener("click", openDrawer);
+      $("closeDrawer").addEventListener("click", closeDrawer);
+      $("drawerBackdrop").addEventListener("click", closeDrawer);
+
+      $("drawerNav").addEventListener("click", closeDrawer);
+
+      $("logoutButton").addEventListener("click", () => api.logout());
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeDrawer();
+      });
+    }
+
+    async function initialise() {
+      if (!api) {
+        window.location.href = "/static/login.html";
+        return;
+      }
+
+      const authorised = await api.requireRole(["farmer"]);
+
+      if (!authorised) return;
+      setupNavigation();
+      const params = new URLSearchParams(window.location.search);
+      const animalId = params.get("animal");
+
+      if (animalId) {
+        $("animalIdInput").value = animalId;
+        await loadRecord(animalId);
+      }
+    }
+
+    initialise();
+    
+  </script>
+</body>
+</html>
