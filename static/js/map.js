@@ -90,19 +90,47 @@
       number: index + 1
     }));
 
+
+    
+const routeLine = options.numbered && pointsWithPosition.length > 1
+  ? `<polyline
+      points="${pointsWithPosition.map(point =>
+        point.x + "," + point.y
+      ).join(" ")}"
+      fill="none"
+      stroke="#71866b"
+      stroke-width="3"
+      stroke-dasharray="7 6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity=".8"/>`
+  : "";
+
     const markers = pointsWithPosition.map(point => {
       const color = markerColor(point.level);
       const label = escapeHTML(point.label);
+      const count = Math.max(1, Number(point.count) || 1);
+      const isCluster = count > 1;
+
+      const clusterRing = isCluster
+        ? `<circle cx="${point.x}" cy="${point.y}" r="23"
+            fill="none" stroke="${color}" stroke-width="2.5"
+            opacity=".8" stroke-dasharray="5 4"/>`
+        : "";
+
       const number = options.numbered
         ? `<text x="${point.x}" y="${point.y + 4}"
             text-anchor="middle" class="map-marker-number">
             ${point.number}
-           </text>`
+          </text>`
         : "";
 
       return `
-        <g class="offline-map-marker">
-          <title>${label} — ${escapeHTML(point.level)} priority</title>
+        <g class="offline-map-marker"
+          tabindex="0"
+          role="button"
+          aria-label="${label}, ${escapeHTML(point.level)} priority, ${count} cases">          <title>${label} — ${escapeHTML(point.level)} priority — ${count} case(s)</title>
+          ${clusterRing}
           <circle cx="${point.x}" cy="${point.y}" r="17"
             fill="${color}" opacity=".16"/>
           <circle cx="${point.x}" cy="${point.y}" r="10"
@@ -110,11 +138,13 @@
           ${number}
           ${options.showLabels !== false ? `
             <text x="${point.x}" y="${point.y + 31}"
-              text-anchor="middle" class="map-marker-label">
+              text-anchor="middle" class="map-marker-label"
+              opacity="0">
               ${label}
             </text>` : ""}
         </g>`;
     }).join("");
+
 
     container.innerHTML = `
       <div class="offline-map-shell">
@@ -139,6 +169,7 @@
             fill="none" stroke="#e1e8d9"
             stroke-width="7" stroke-linecap="round"/>
 
+          ${routeLine}
           ${markers}
         </svg>
         <div class="offline-map-caption">
@@ -148,6 +179,33 @@
           <span>Offline location view</span>
         </div>
       </div>`;
+          const markersToTap = container.querySelectorAll(
+      ".offline-map-marker"
+    );
+
+    markersToTap.forEach(marker => {
+      function toggleLabel() {
+        const label = marker.querySelector(".map-marker-label");
+        if (!label) return;
+
+        const isVisible = label.getAttribute("opacity") === "1";
+
+        container.querySelectorAll(".map-marker-label").forEach(item => {
+          item.setAttribute("opacity", "0");
+        });
+
+        label.setAttribute("opacity", isVisible ? "0" : "1");
+      }
+
+      marker.addEventListener("click", toggleLabel);
+
+      marker.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggleLabel();
+        }
+      });
+    });
   }
 
   function showCluster(containerId, villages) {
