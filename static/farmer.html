@@ -861,25 +861,54 @@ async function confirmReport() {
       }
     }
 
-    async function loadNotifications() {
-      try {
-        const result = await api.getNotifications();
-        const notifications = Array.isArray(result) ? result : result.items || [];
-        const visit = notifications.find(n =>
-          !n.acknowledged && (
-            String(n.type || "").includes("visit") ||
-            String(n.message || "").toLowerCase().includes("visit")
-          )
-        );
-        if (!visit) return;
-        currentNotificationId = visit.id;
-        currentCaseId = visit.case_id || currentCaseId;
-        $("familyVisitMessage").textContent = visit.message || t("notificationVisit");
-        $("familyVisitSection").classList.remove("hidden");
-      } catch (error) {
-        console.error("Notification polling failed:", error);
-      }
+   async function loadNotifications() {
+  try {
+    const result = await api.getNotifications();
+
+    const notifications = Array.isArray(result)
+      ? result
+      : result.items || [];
+
+    const visit = notifications.find(notification => {
+      const status = String(notification.status || "").toLowerCase();
+      const type = String(notification.type || "").toLowerCase();
+      const message = String(notification.message || "").toLowerCase();
+
+      const isVisitNotification =
+        type.includes("visit") ||
+        message.includes("visit");
+
+      return (
+        status !== "acknowledged" &&
+        isVisitNotification &&
+        Boolean(notification.case_id) &&
+        Boolean(notification.notification_id)
+      );
+    });
+
+    if (!visit) {
+      $("familyVisitSection").classList.add("hidden");
+      currentNotificationId = null;
+      return;
     }
+
+    // Backend field is notification_id, not id.
+    currentNotificationId = visit.notification_id;
+    currentCaseId = visit.case_id;
+
+    $("familyVisitMessage").textContent =
+      visit.message || t("notificationVisit");
+
+    $("familyResponse").textContent = "";
+    $("familyYes").disabled = false;
+    $("familyNo").disabled = false;
+
+    $("familyVisitSection").classList.remove("hidden");
+
+  } catch (error) {
+    console.error("Notification polling failed:", error);
+  }
+}
 
     async function respondToVisit(visited) {
       if (!currentCaseId) return;
