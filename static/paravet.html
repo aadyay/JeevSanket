@@ -1,0 +1,1330 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f5ed">
+  <title>Paravet Dashboard | JeevSanket</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+
+  <style>
+    .paravet-main {
+      width: min(100% - 36px, 1100px);
+      margin: 0 auto;
+      padding-bottom: 30px;
+    }
+
+    .paravet-hero {
+      margin: 30px 0 25px;
+      padding: 30px clamp(20px, 4vw, 42px);
+      border-radius: 24px;
+      background: #e9eddf;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .paravet-hero h1 {
+      margin: 6px 0;
+      font-family: Georgia, serif;
+      font-size: clamp(29px, 5vw, 40px);
+      line-height: 1.2;
+    }
+
+    .paravet-hero p {
+      margin: 5px 0 0;
+      color: #687565;
+    }
+
+    .paravet-avatar {
+      width: 88px;
+      height: 88px;
+      flex: 0 0 88px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255,255,255,.65);
+      font-size: 42px;
+    }
+
+    .paravet-section {
+      margin: 28px 0;
+      scroll-margin-top: 90px;
+    }
+
+    .paravet-section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .paravet-section-heading h2 {
+      margin: 3px 0 0;
+      font-size: clamp(21px, 3vw, 26px);
+    }
+
+    .paravet-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .paravet-stat {
+      padding: 19px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .paravet-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .paravet-stat strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 29px;
+      line-height: 1.2;
+    }
+
+    .paravet-stat small {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .queue-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 285px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .queue-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .case-card {
+      padding: 21px;
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .case-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .case-card h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .case-id {
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      white-space: nowrap;
+    }
+
+    .level-pill.green {
+      color: #37643c;
+      background: #e5f0e2;
+    }
+
+    .level-pill.amber {
+      color: #805b16;
+      background: #f7edcf;
+    }
+
+    .level-pill.red {
+      color: #963d32;
+      background: #f8e5e1;
+    }
+
+    .urgent-label {
+      display: inline-block;
+      margin-top: 9px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #f8e5e1;
+      color: #963d32;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .case-details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 17px 0;
+      padding: 14px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+    }
+
+    .case-detail span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .case-detail strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .case-description {
+      margin: 13px 0;
+      padding: 13px 15px;
+      border-left: 3px solid var(--gold);
+      border-radius: 0 10px 10px 0;
+      background: var(--surface-soft);
+      font-size: 14px;
+    }
+
+    .case-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .case-actions button {
+      flex: 1 1 145px;
+      min-height: 43px;
+      padding: 9px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .case-actions .primary-button {
+      border: 1px solid transparent;
+    }
+
+    .case-actions .secondary-button {
+      border: 1px solid #d7e1d3;
+    }
+
+    .case-actions .escalate-button {
+      border: 1px solid #ead5cf;
+      background: #fbf0ed;
+      color: #a34d3e;
+    }
+
+    .case-actions button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .photo-input {
+      display: none;
+    }
+
+    .active-case {
+      border-left: 4px solid var(--green);
+    }
+
+    .active-status {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .queue-sidebar {
+      display: grid;
+      gap: 15px;
+    }
+
+    .side-panel {
+      padding: 19px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .side-panel h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .route-summary {
+      display: grid;
+      gap: 12px;
+    }
+
+    .route-number {
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .route-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .route-stops {
+      display: grid;
+      gap: 11px;
+      margin-top: 14px;
+    }
+
+    .route-stop {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .stop-dot {
+      width: 25px;
+      height: 25px;
+      flex: 0 0 25px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .route-stop strong {
+      display: block;
+    }
+
+    .route-stop span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .offline-route-map {
+      width: 100%;
+      margin-top: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #f3f5ec;
+    }
+
+    .offline-map-shell {
+      width: 100%;
+    }
+
+    .offline-map-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .map-marker-number {
+      fill: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .map-marker-label {
+      fill: #344537;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .offline-map-caption {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px 14px;
+      padding: 10px 12px;
+      color: #52604f;
+      font-size: 10px;
+      background: #fff;
+    }
+
+    .offline-map-caption span:last-child {
+      margin-left: auto;
+      color: #758071;
+    }
+
+    .offline-map-empty {
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      min-height: 150px;
+      padding: 25px 15px;
+      text-align: center;
+      color: #52604f;
+    }
+
+    .offline-map-empty > span {
+      font-size: 30px;
+    }
+
+    .offline-map-empty p {
+      margin: 0;
+      max-width: 260px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .notification-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .notification-item {
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .notification-item p {
+      margin: 0;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .notification-item small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .notification-item button {
+      margin-top: 9px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--green-dark);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      padding: 35px 20px;
+      border: 1px dashed var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 34px;
+    }
+
+    .empty-state h3 {
+      margin: 8px 0 4px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .paravet-message {
+      min-height: 20px;
+      margin: 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .paravet-message.error {
+      color: var(--danger);
+    }
+
+    .paravet-message.success {
+      color: var(--green);
+    }
+
+    .paravet-footer {
+      padding: 22px 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .queue-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .queue-sidebar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .paravet-main {
+        width: min(100% - 26px, 1100px);
+      }
+
+      .paravet-hero {
+        margin-top: 19px;
+        padding: 22px 18px;
+      }
+
+      .paravet-avatar {
+        width: 65px;
+        height: 65px;
+        flex-basis: 65px;
+        font-size: 32px;
+      }
+
+      .paravet-stats {
+        gap: 8px;
+      }
+
+      .paravet-stat {
+        padding: 13px 10px;
+      }
+
+      .paravet-stat strong {
+        font-size: 23px;
+      }
+
+      .paravet-stat span {
+        font-size: 11px;
+      }
+
+      .queue-sidebar {
+        grid-template-columns: 1fr;
+      }
+
+      .case-card {
+        padding: 16px;
+      }
+
+      .case-card-top {
+        flex-direction: column;
+      }
+
+      .case-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .case-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="farmer-topbar">
+    <div class="brand">
+      <div class="brand-mark">J</div>
+      <div>
+        <strong>JeevSanket</strong>
+        <span>Paravet workspace</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-button" id="refreshButton"
+              type="button" title="Refresh queue" aria-label="Refresh queue">
+        ↻
+      </button>
+      <button class="icon-button menu-button" id="menuButton"
+              type="button" aria-label="Open menu">
+        ☰
+      </button>
+    </div>
+  </header>
+
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+  <aside id="sideDrawer" class="side-drawer">
+    <div class="drawer-heading">
+      <div>
+        <span class="eyebrow">JEEVSANKET</span>
+        <h2>Menu</h2>
+      </div>
+      <button class="icon-button" id="closeDrawer"
+              type="button" aria-label="Close menu">×</button>
+    </div>
+
+    <div class="drawer-profile">
+      <div class="profile-avatar">🩺</div>
+      <div>
+        <strong id="drawerName">Paravet</strong>
+        <span>Field care worker</span>
+      </div>
+    </div>
+
+    <nav class="drawer-nav">
+      <a class="drawer-link" href="#overview">Overview</a>
+      <a class="drawer-link" href="#queue">Case queue</a>
+      <a class="drawer-link" href="#route">Route overview</a>
+      <a class="drawer-link" href="#notifications">Notifications</a>
+    </nav>
+
+    <button class="logout-button" id="logoutButton" type="button">
+      Log out
+    </button>
+  </aside>
+
+  <main class="paravet-main">
+    <section class="paravet-hero" id="overview">
+      <div>
+        <span class="eyebrow">FIELD WORKSPACE</span>
+        <h1>Hello, <span id="paravetName">Paravet</span></h1>
+        <p>Your assigned animal-health cases, all in one place.</p>
+      </div>
+      <div class="paravet-avatar" aria-hidden="true">🩺</div>
+    </section>
+
+    <section class="paravet-stats" aria-label="Case summary">
+      <div class="paravet-stat">
+        <span>Open cases</span>
+        <strong id="openCount">—</strong>
+        <small>Awaiting acknowledgement</small>
+      </div>
+      <div class="paravet-stat">
+        <span>In progress</span>
+        <strong id="activeCount">0</strong>
+        <small>Acknowledged by you</small>
+      </div>
+      <div class="paravet-stat">
+        <span>Urgent cases</span>
+        <strong id="urgentCount">—</strong>
+        <small>Marked urgent by the system</small>
+      </div>
+    </section>
+
+    <section class="paravet-section" id="queue">
+      <div class="paravet-section-heading">
+        <div>
+          <span class="eyebrow">YOUR WORK</span>
+          <h2>Case queue</h2>
+        </div>
+        <button class="secondary-button" id="queueRefresh"
+                type="button">Refresh</button>
+      </div>
+
+      <p class="paravet-message" id="pageMessage" role="status"
+         aria-live="polite"></p>
+
+      <div class="queue-layout">
+        <div class="queue-list" id="queueList">
+          <div class="empty-state">
+            <div class="empty-icon">⏳</div>
+            <h3>Loading cases</h3>
+            <p>Please wait.</p>
+          </div>
+        </div>
+
+        <aside class="queue-sidebar">
+          <section class="side-panel" id="route">
+            <h3>Route overview</h3>
+            <div class="route-summary">
+              <div>
+                <span class="eyebrow">ASSIGNED STOPS</span>
+                <div class="route-number" id="routeStops">—</div>
+              </div>
+              <div>
+                <span class="eyebrow">ROUTE DISTANCE</span>
+                <div class="route-number" id="routeDistance">—</div>
+              </div>
+              <p class="route-note" id="routeNote">
+                Route details will appear when case locations are available.
+              </p>
+
+              <div id="offlineRouteMap" class="offline-route-map"></div>
+              <div class="route-stops" id="routeStopList"></div>
+            </div>
+          </section>
+
+          <section class="side-panel" id="notifications">
+            <h3>Notifications</h3>
+            <div class="notification-list" id="notificationList">
+              <p class="muted-text">Loading notifications...</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="paravet-footer">
+      JeevSanket supports field coordination. Triage levels are assigned
+      by the fixed system checklist. This screen does not provide a diagnosis
+      or prescribe treatment.
+    </footer>
+  </main>
+
+  <script src="/static/js/map.js"></script>
+  <script src="/static/js/api.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const api = window.JeevSanketAPI;
+      const $ = id => document.getElementById(id);
+
+      let openCases = [];
+      let activeCases = [];
+      let busyCases = new Set();
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[char]);
+      }
+
+      function showMessage(message, type = "") {
+        const el = $("pageMessage");
+        el.textContent = message;
+        el.className = "paravet-message" + (type ? " " + type : "");
+      }
+
+      function caseLevel(item) {
+        const level = String(item.level || "green").toLowerCase();
+
+        if (level.includes("red")) return "red";
+        if (level.includes("amber") || level.includes("yellow")) {
+          return "amber";
+        }
+
+        return "green";
+      }
+
+      function levelLabel(level) {
+        return {
+          green: "GREEN",
+          amber: "AMBER",
+          red: "RED"
+        }[level] || "GREEN";
+      }
+
+      function villageName(item) {
+        return item.village?.name || "Village not available";
+      }
+
+      function caseCard(item, isActive = false) {
+        const level = caseLevel(item);
+        const id = escapeHTML(item.case_id);
+        const animal = escapeHTML(item.animal_id || "Not available");
+        const village = escapeHTML(villageName(item));
+        const heardText = escapeHTML(
+          item.heard_text || "No report text available."
+        );
+        const urgent = item.urgent === true;
+
+        const photoAction = `
+          <button class="secondary-button" type="button"
+                  data-action="photo" data-id="${id}">
+            Add Photo
+          </button>
+          <input class="photo-input" type="file"
+                 accept="image/*"
+                 data-action="photo-input"
+                 data-id="${id}"
+                 aria-label="Choose animal case photo">
+        `;
+
+        let actions = "";
+
+        if (isActive) {
+          actions = `
+            <span class="active-status">Acknowledged · Visit pending</span>
+            <div class="case-actions">
+              <button class="primary-button" data-action="visit"
+                      data-id="${id}">
+                Mark visit complete
+              </button>
+              <button class="secondary-button" data-action="vet"
+                      data-id="${id}">
+                Escalate to vet
+              </button>
+              <button class="escalate-button" data-action="transport"
+                      data-id="${id}">
+                Request transport
+              </button>
+              ${photoAction}
+            </div>`;
+        } else {
+          actions = `
+            <div class="case-actions">
+              <button class="primary-button" data-action="acknowledge"
+                      data-id="${id}">
+                Acknowledge case
+              </button>
+              <button class="secondary-button" data-action="vet"
+                      data-id="${id}">
+                Escalate to vet
+              </button>
+              <button class="escalate-button" data-action="transport"
+                      data-id="${id}">
+                Request transport
+              </button>
+              ${photoAction}
+            </div>`;
+        }
+
+        return `
+          <article class="case-card ${isActive ? "active-case" : ""}">
+            <div class="case-card-top">
+              <div>
+                <h3>Animal ${animal}</h3>
+                <div class="case-id">Case: ${id}</div>
+                ${urgent ? '<span class="urgent-label">URGENT</span>' : ""}
+              </div>
+
+              <span class="level-pill ${level}">
+                ${levelLabel(level)} PRIORITY
+              </span>
+            </div>
+
+            <div class="case-details">
+              <div class="case-detail">
+                <span>Village</span>
+                <strong>${village}</strong>
+              </div>
+              <div class="case-detail">
+                <span>Queue position</span>
+                <strong>${escapeHTML(item.order ?? "—")}</strong>
+              </div>
+            </div>
+
+            <div class="case-description">
+              <strong>Farmer's report</strong><br>
+              ${heardText}
+            </div>
+
+            ${actions}
+          </article>`;
+      }
+
+      function renderCases() {
+        $("openCount").textContent = openCases.length;
+        $("activeCount").textContent = activeCases.length;
+
+        $("urgentCount").textContent =
+          openCases.filter(item => item.urgent === true).length;
+
+        const activeHTML = activeCases
+          .map(item => caseCard(item, true))
+          .join("");
+
+        const openHTML = openCases
+          .map(item => caseCard(item, false))
+          .join("");
+
+        const combined = activeHTML + openHTML;
+
+        $("queueList").innerHTML = combined || `
+          <div class="empty-state">
+            <div class="empty-icon">✓</div>
+            <h3>You're all caught up</h3>
+            <p>No open cases are currently assigned to you.</p>
+          </div>`;
+
+        renderRoute();
+      }
+
+      function validCoordinateForRoute(value) {
+        return value !== null &&
+          value !== undefined &&
+          value !== "" &&
+          Number.isFinite(Number(value));
+      }
+
+      function renderRoute() {
+        const allCases = [...activeCases, ...openCases];
+        const villages = [];
+
+        allCases.forEach(item => {
+          const name = villageName(item);
+
+          let existing = villages.find(v => v.name === name);
+
+          if (!existing) {
+            existing = {
+              name,
+              count: 0,
+              lat: item.village?.lat,
+              lon: item.village?.lon,
+              level: caseLevel(item)
+            };
+
+            villages.push(existing);
+          }
+
+          existing.count += 1;
+
+          const priority = {
+            green: 1,
+            amber: 2,
+            red: 3
+          };
+
+          if (priority[caseLevel(item)] > priority[existing.level]) {
+            existing.level = caseLevel(item);
+          }
+
+          if (
+            !validCoordinateForRoute(existing.lat) &&
+            validCoordinateForRoute(item.village?.lat)
+          ) {
+            existing.lat = item.village.lat;
+            existing.lon = item.village.lon;
+          }
+        });
+
+        $("routeStops").textContent = villages.length;
+        $("routeDistance").textContent = "Not calculated";
+
+        $("routeNote").textContent =
+          "Locations are shown using the coordinates supplied by the case queue. Road distance and optimized routing are not currently available.";
+
+        $("routeStopList").innerHTML = villages.length
+          ? villages.map((village, index) => `
+              <div class="route-stop">
+                <div class="stop-dot">${index + 1}</div>
+                <div>
+                  <strong>${escapeHTML(village.name)}</strong>
+                  <span>${village.count} case${village.count === 1 ? "" : "s"}</span>
+                </div>
+              </div>
+            `).join("")
+          : '<p class="muted-text">No assigned stops yet.</p>';
+
+        if (window.JeevSanketMap) {
+          window.JeevSanketMap.showCluster(
+            "offlineRouteMap",
+            villages
+          );
+        }
+      }
+
+      async function loadQueue() {
+        try {
+          const response = await api.getQueue();
+          openCases = Array.isArray(response.items)
+            ? response.items
+            : [];
+
+          renderCases();
+        } catch (error) {
+          console.error("Queue loading failed:", error);
+
+          $("queueList").innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">!</div>
+              <h3>Could not load cases</h3>
+              <p>${escapeHTML(error.message || "Please try again.")}</p>
+            </div>`;
+
+          showMessage("Unable to load the case queue.", "error");
+        }
+      }
+
+      async function loadNotifications() {
+        try {
+          const response = await api.getNotifications();
+          const items = Array.isArray(response.items)
+            ? response.items
+            : [];
+
+          $("notificationList").innerHTML = items.length
+            ? items.map(item => {
+                const id = escapeHTML(
+                  item.id || item.notification_id
+                );
+
+                const message = escapeHTML(
+                  item.message || item.title || "New notification"
+                );
+
+                const acknowledged =
+                  item.acknowledged === true ||
+                  item.status === "acknowledged";
+
+                return `
+                  <article class="notification-item">
+                    <p>${message}</p>
+                    <small>${escapeHTML(item.created_at || "")}</small>
+
+                    ${acknowledged
+                      ? '<small>✓ Acknowledged</small>'
+                      : `
+                        <button type="button"
+                                data-action="notification"
+                                data-id="${id}">
+                          Mark as read
+                        </button>
+                      `}
+                  </article>`;
+              }).join("")
+            : '<p class="muted-text">No notifications yet.</p>';
+        } catch (error) {
+          console.error("Notification loading failed:", error);
+
+          $("notificationList").innerHTML =
+            '<p class="muted-text">Could not load notifications.</p>';
+        }
+      }
+
+      async function uploadCasePhoto(caseId, file, input) {
+        if (!caseId || !file) return;
+
+        if (!file.type.startsWith("image/")) {
+          showMessage("Please select an image file.", "error");
+          input.value = "";
+          return;
+        }
+
+        const button = input.closest(".case-card")
+          ?.querySelector('button[data-action="photo"]');
+
+        if (button) button.disabled = true;
+
+        showMessage("Uploading photo...");
+
+        try {
+          await api.uploadPhoto(caseId, file);
+
+          showMessage("Photo uploaded successfully.", "success");
+        } catch (error) {
+          console.error("Photo upload failed:", error);
+
+          showMessage(
+            error.message || "Could not upload the photo.",
+            "error"
+          );
+        } finally {
+          if (button) button.disabled = false;
+          input.value = "";
+        }
+      }
+
+      async function runCaseAction(action, caseId, button) {
+        if (!caseId || busyCases.has(caseId)) return;
+
+        busyCases.add(caseId);
+
+        if (button) button.disabled = true;
+
+        showMessage("Updating case...");
+
+        try {
+          if (action === "acknowledge") {
+            const item = openCases.find(
+              c => String(c.case_id) === caseId
+            );
+
+            if (!item) {
+              throw new Error("This case is no longer in the queue.");
+            }
+
+            await api.acknowledgeCase(caseId);
+
+            openCases = openCases.filter(
+              c => String(c.case_id) !== caseId
+            );
+
+            if (!activeCases.some(
+              c => String(c.case_id) === caseId
+            )) {
+              activeCases.unshift(item);
+            }
+
+            showMessage(
+              "Case acknowledged. You can now record the visit.",
+              "success"
+            );
+
+            renderCases();
+          }
+
+          if (action === "visit") {
+            await api.visitDone(caseId);
+
+            activeCases = activeCases.filter(
+              c => String(c.case_id) !== caseId
+            );
+
+            showMessage(
+              "Visit marked complete. The family has been asked to confirm the visit.",
+              "success"
+            );
+
+            renderCases();
+            await loadNotifications();
+          }
+
+          if (action === "vet") {
+            await api.needsVet(caseId);
+
+            openCases = openCases.filter(
+              c => String(c.case_id) !== caseId
+            );
+
+            activeCases = activeCases.filter(
+              c => String(c.case_id) !== caseId
+            );
+
+            showMessage(
+              "Case escalated to the vet. The union has been notified.",
+              "success"
+            );
+
+            renderCases();
+            await loadNotifications();
+          }
+
+          if (action === "transport") {
+            await api.needsTransport(caseId);
+
+            openCases = openCases.filter(
+              c => String(c.case_id) !== caseId
+            );
+
+            activeCases = activeCases.filter(
+              c => String(c.case_id) !== caseId
+            );
+
+            showMessage(
+              "Transport request submitted. The union has been notified.",
+              "success"
+            );
+
+            renderCases();
+            await loadNotifications();
+          }
+        } catch (error) {
+          console.error("Case action failed:", error);
+
+          showMessage(
+            error.message || "The action could not be completed.",
+            "error"
+          );
+
+          if (button) button.disabled = false;
+        } finally {
+          busyCases.delete(caseId);
+        }
+      }
+
+      async function acknowledgeNotification(notificationId, button) {
+        if (!notificationId) return;
+
+        if (button) button.disabled = true;
+
+        try {
+          await api.acknowledgeNotification(notificationId);
+
+          showMessage("Notification marked as read.", "success");
+          await loadNotifications();
+        } catch (error) {
+          console.error(
+            "Notification acknowledgement failed:",
+            error
+          );
+
+          showMessage(
+            error.message || "Could not update notification.",
+            "error"
+          );
+
+          if (button) button.disabled = false;
+        }
+      }
+
+      async function loadProfile() {
+        try {
+          const user = await api.getCurrentUser();
+
+          const name =
+            user.name ||
+            user.full_name ||
+            user.username ||
+            "Paravet";
+
+          $("paravetName").textContent = name;
+          $("drawerName").textContent = name;
+        } catch (error) {
+          console.error("Profile loading failed:", error);
+        }
+      }
+
+      function openDrawer() {
+        $("sideDrawer").classList.add("open");
+        $("drawerBackdrop").classList.add("show");
+        document.body.classList.add("drawer-open");
+      }
+
+      function closeDrawer() {
+        $("sideDrawer").classList.remove("open");
+        $("drawerBackdrop").classList.remove("show");
+        document.body.classList.remove("drawer-open");
+      }
+
+      function setupEvents() {
+        $("menuButton").addEventListener("click", openDrawer);
+        $("closeDrawer").addEventListener("click", closeDrawer);
+        $("drawerBackdrop").addEventListener("click", closeDrawer);
+
+        document.querySelectorAll(".drawer-link").forEach(link => {
+          link.addEventListener("click", closeDrawer);
+        });
+
+        $("logoutButton").addEventListener("click", () => {
+          api.logout();
+        });
+
+        $("refreshButton").addEventListener("click", async () => {
+          await loadQueue();
+          await loadNotifications();
+          showMessage("Queue refreshed.", "success");
+        });
+
+        $("queueRefresh").addEventListener("click", async () => {
+          await loadQueue();
+          await loadNotifications();
+          showMessage("Queue refreshed.", "success");
+        });
+
+        // Case queue actions and photo selection.
+        $("queueList").addEventListener("click", event => {
+          const button = event.target.closest(
+            "button[data-action]"
+          );
+
+          if (!button) return;
+
+          const action = button.dataset.action;
+          const caseId = button.dataset.id;
+
+          if (action === "notification") return;
+
+          if (action === "photo") {
+            const input = button.closest(".case-card")
+              ?.querySelector(
+                'input[data-action="photo-input"]'
+              );
+
+            input?.click();
+            return;
+          }
+
+          runCaseAction(action, caseId, button);
+        });
+
+        // Upload the selected image to the matching case.
+        $("queueList").addEventListener("change", event => {
+          const input = event.target;
+
+          if (!input.matches(
+            'input[data-action="photo-input"]'
+          )) {
+            return;
+          }
+
+          const file = input.files?.[0];
+
+          if (!file) return;
+
+          uploadCasePhoto(input.dataset.id, file, input);
+        });
+
+        // Notification acknowledgement.
+        $("notificationList").addEventListener("click", event => {
+          const button = event.target.closest(
+            'button[data-action="notification"]'
+          );
+
+          if (!button) return;
+
+          acknowledgeNotification(button.dataset.id, button);
+        });
+
+        document.addEventListener("keydown", event => {
+          if (event.key === "Escape") closeDrawer();
+        });
+
+        // Refresh notifications every 10 seconds while visible.
+        setInterval(() => {
+          if (document.visibilityState === "visible") {
+            loadNotifications();
+          }
+        }, 10000);
+      }
+
+      async function initialisePage() {
+        if (!api) {
+          showMessage(
+            "The JeevSanket API client could not be loaded.",
+            "error"
+          );
+          return;
+        }
+
+        try {
+          await api.requireRole(["paravet"]);
+
+          setupEvents();
+
+          await loadProfile();
+          await loadQueue();
+          await loadNotifications();
+        } catch (error) {
+          console.error(
+            "Paravet page initialization failed:",
+            error
+          );
+
+          showMessage(
+            "Please log in with a paravet account.",
+            "error"
+          );
+        }
+      }
+
+      initialisePage();
+    })();
+  </script>
+</body>
+</html>

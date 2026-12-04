@@ -1,0 +1,10 @@
+symptom_code,proposed_phrase,change_type,reason,status
+not_eating,inappetance,add,Spelling variation,Pending team review
+not_eating,inappetence,add,Synonym for reduced appetite,Pending team review
+not_eating,decreased appetite,add,Alternative wording,Pending team review
+not_eating,decrease appetite,add,Alternative wording,Pending team review
+not_eating,off feed,add,Informal livestock terminology,Pending team review
+not_eating,off-feed,add,Hyphenated variation,Pending team review
+milk_drop_or_blood,low milk production,add,Alternative wording,Pending team review
+watery_diarrhoea,loose motions,add,Common alternative wording,Pending team review
+high_fever,fever,review,Standalone fever does not establish high fever,Pending team review

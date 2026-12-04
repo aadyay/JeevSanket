@@ -1,0 +1,14 @@
+.env
+*.db
+*.sqlite
+uploads/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+
+# Local KCC datasets and private annotation files
+data/raw/kcc/
+data/clean/kcc_*

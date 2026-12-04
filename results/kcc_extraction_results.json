@@ -1,0 +1,32 @@
+{
+  "dataset": "data/clean/kcc_disease_review_100k_annotated.csv",
+  "total_records": 261,
+  "english_records": 204,
+  "evaluation_records": 155,
+  "excluded_non_english": 57,
+  "excluded_unmapped_symptom_reports": 17,
+  "excluded_unclear_or_other": 32,
+  "true_positives": 2,
+  "false_positives": 1,
+  "false_negatives": 5,
+  "precision": 0.6667,
+  "recall": 0.2857,
+  "f1_score": 0.4,
+  "exact_match_accuracy": 0.9613,
+  "gold_code_counts": {
+    "not_eating": 4,
+    "mild_cough": 1,
+    "milk_drop_or_blood": 1,
+    "watery_diarrhoea": 1
+  },
+  "predicted_code_counts": {
+    "mild_cough": 1,
+    "high_fever": 1,
+    "not_eating": 1
+  },
+  "correct_code_counts": {
+    "mild_cough": 1,
+    "not_eating": 1
+  },
+  "annotation_note": "Assistant-assisted provisional labels; not independently validated. Evaluation includes only English records with explicit symptom codes or clear symptom-related negatives."
+}
