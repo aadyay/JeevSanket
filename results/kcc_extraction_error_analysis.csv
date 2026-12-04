@@ -1,0 +1,7 @@
+record_id,query,expected_codes,predicted_codes,error_type,review_notes
+566100,QUERY REGARDING  A COW  SHOWING THE SIGNS OF INAPPITANCE,not_eating,,false_negative,Cow showing signs of inappetence
+14209172,asking to know thata castrated bull showing decrease appetite,not_eating,,false_negative,Castrated bull showing decreased appetite
+1339453,ASKING THAT HIS 10 NO.S 1-MONTH OLD DUCKLING ARE SUFFERING FROM OFFED AND WEAKNESS.,not_eating,,false_negative,Young ducklings showing off-feed behaviour and weakness
+1003895,ASKING THAT HIS 2-YEARS BULL IS SUFFERING FROM EPHIMERAL FEVER.,,high_fever,false_positive,Ephemeral fever disease mentioned; no specific symptoms described
+18808136,ASKING ABOUT TREATMENT OF LOW MILK PRODUCTION IN GOAT.,milk_drop_or_blood,,false_negative,Low milk production in goat
+29247164,HOW TO CONTROL LOOSE MOTIONS IN COW ?,watery_diarrhoea,,false_negative,Loose motions in cow

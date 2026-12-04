@@ -1,0 +1,8 @@
+record_id,source_state,query_text_redacted,annotation_source,error_type,symptom_code,gold_codes,predicted_codes
+566100,ASSAM,QUERY REGARDING  A COW  SHOWING THE SIGNS OF INAPPITANCE,single_annotator_first_pass,false_negative,not_eating,not_eating,
+14209172,ASSAM,asking to know thata castrated bull showing decrease appetite,single_annotator_first_pass,false_negative,not_eating,not_eating,
+1339453,ASSAM,ASKING THAT HIS 10 NO.S 1-MONTH OLD DUCKLING ARE SUFFERING FROM OFFED AND WEAKNESS.,single_annotator_first_pass,false_negative,not_eating,not_eating,
+1003895,ASSAM,ASKING THAT HIS 2-YEARS BULL IS SUFFERING FROM EPHIMERAL FEVER.,single_annotator_first_pass,false_positive,high_fever,,high_fever
+18808136,ASSAM,ASKING ABOUT TREATMENT OF LOW MILK PRODUCTION IN GOAT.,single_annotator_first_pass,false_negative,milk_drop_or_blood,milk_drop_or_blood,
+3285818,GUJARAT,Farmer asked about ox eat Herbicide applied grass,50_record_adjudicated_sample,false_negative,staggering_or_poison,staggering_or_poison,
+29247164,UTTARAKHAND,HOW TO CONTROL LOOSE MOTIONS IN COW ?,single_annotator_first_pass,false_negative,watery_diarrhoea,watery_diarrhoea,
