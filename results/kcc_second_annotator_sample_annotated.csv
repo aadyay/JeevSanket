@@ -1,0 +1,51 @@
+record_id,source_state,source_district,source_year,query_text_redacted,language_review,animal_health_relevant,symptom_related,symptom_codes,review_notes
+8542832,UTTAR PRADESH,BALRAMPUR,2018,ANIMAL DEPORTMENT ?,English,No,No,,Likely asks about the animal husbandry department; no animal-health concern or symptom is stated.
+1774867,ODISHA,BALASORE,2019,Eye infection in calve,English,Yes,Yes,,"Eye infection is an animal-health complaint, but no existing contract code specifically represents an eye infection."
+21858533,UTTAR PRADESH,BALLIA,2015,pasupal sambadit jankari,Hindi (Romanized),No,No,,Generic request for animal-husbandry-related information; no health issue or symptom is specified.
+26980562,MAHARASHTRA,AURANGABAD,2014,attack of external pest on bullock,English,Yes,Yes,,External pest attack on a bullock is an animal-health concern; no existing contract code clearly matches it.
+12538616,UTTAR PRADESH,BADAUN,2017,pashu sambandhi jankari,Hindi (Romanized),Unclear,No,,Generic animal-related information request; the topic is too broad to establish animal-health relevance.
+29894976,UTTAR PRADESH,BANDA,2013,Animal problem,English,Unclear,Unclear,,Says only 'animal problem'; neither the health topic nor a symptom is specified.
+5453879,ASSAM,JORHAT,2023,ASKING THAT HIS COW IS SUFFERING FROM OFFED.,English,Yes,Unclear,,"States that a cow is suffering from 'OFFED'; the intended term is unclear, so no symptom code is assigned."
+15280812,ODISHA,BAUDH,2016,DISEASE MANAGEMNT IN CHICKS,English,Yes,No,,General disease-management information for chicks; no individual symptom or case is described.
+9569769,BIHAR,BHAGALPUR,2017,How to Care for Animals in the Summer Season,English,Yes,No,,"Seasonal animal-care guidance can relate to animal health, but no symptom or individual illness is described."
+4276622,BIHAR,MADHUBANI,2021,TELL ME ANIMAL HUSBANDRY  CONTACT NUMBER  SECOND LEVEL DELHI ?,English,No,No,,Requests an Animal Husbandry Department contact number; administrative information only.
+13332910,UTTAR PRADESH,CHANDAULI,2016,Goat beemaar hai ..?,Hindi (Romanized; mixed with English),Yes,Yes,,"Says the goat is ill, but gives no specific symptom that maps to an existing contract code."
+1211472,ODISHA,CUTTACK,2020,Livestock Disease Control,English,Yes,No,,General livestock disease-control topic; no symptom or individual case is described.
+7592784,WEST BENGAL,BIRBHUM,2018,ASKING ABOUT WEATHER REPORT IN BIRBHUM DISTRICT,English,No,No,,Requests a district weather report; no animal-health content.
+21974938,UTTAR PRADESH,BAREILLY,2015,asking about animal problem,English,Unclear,Unclear,,Mentions an unspecified animal problem without describing a health concern or symptom.
+4165593,ASSAM,CHIRANG,2019,QUERY REGARDING  TRAINING  PROGRAMME,English,No,No,,Training-programme query; no animal-health concern or symptom is stated.
+24293002,HARYANA,BHIWANI,2013,&#2346;&#2381;&#2352;&#2358;&#2381;&#2344;:-  &#2346;&#2358;&#2369; &#2346;&#2366;&#2354;&#2344; &#2360;&#2306;&#2348;&#2306;&#2343;&#2368; &#2332;&#2366;&#2344;&#2325;&#2366;&#2352;&#2368; &#2325;&#2375; &#2354;&#2367;&#2319; &#2335;&#2379;&#2354; &#2347;&#2381;&#2352;&#2368; &#2344;&#2306;&#2348;&#2352; &#2325;&#2381;&#2351;&#2366; &#2361;&#2376;,Hindi (Devanagari represented as HTML numeric entities),No,No,,Asks for the animal-husbandry information toll-free number; administrative information only.
+11804528,UTTAR PRADESH,JHANSI,2017,pasupanal ki jankari ?,Hindi (Romanized),No,No,,Generic animal-husbandry information request; no health issue or symptom is specified.
+3480662,ASSAM,UDALGURI,2022,ASKING THAT HER KID IS SUFFERING FROM DRY GANGRENE OF THE EAR.,English,Yes,Yes,,"Reports dry gangrene of a kid's ear; this is a health complaint, but no existing contract symptom code clearly matches it."
+13992806,UTTAR PRADESH,GHAZIABAD,2016,ILLNESS IN BUFFALO ?,English,Yes,Yes,,Asks about illness in a buffalo but gives no specific symptom that maps to an existing code.
+11796856,UTTAR PRADESH,MEERUT,2017,pasupanal ki jankari ?,Hindi (Romanized),No,No,,Generic animal-husbandry information request; no health issue or symptom is specified.
+1758835,BIHAR,GOPALGANJ,2022,Animal Husbandry Related Query,English,No,No,,Generic animal-husbandry-related query; no health concern or symptom is specified.
+1023029,ASSAM,NAGAON,2022,ASKING THAT HIS GOATS ARE SUFFERING.,English,Yes,Yes,,Says the goats are suffering but gives no specific symptom that maps to an existing contract code.
+3460964,ASSAM,SIVASAGAR,2022,ASKING QUERY ABOUT DIUSEASES MANAGEMENT OF GAOT,English,Yes,No,,General goat-disease-management query; no individual symptom or case is described.
+11399587,UTTAR PRADESH,SIDDHARTH NAGAR,2017,pashu me thanala ki janakari de?,Hindi (Romanized),Yes,Yes,,Appears to ask about 'thanala' in an animal; the term is not specific enough to assign an existing symptom code.
+2499008,CHHATTISGARH,UTTAR BASTAR KANKER,2024,Farmer want to know information about contact details of Animal Husbandry Department?,English,No,No,,Requests Animal Husbandry Department contact details; administrative information only.
+8900983,RAJASTHAN,ALWAR,2017,TELL ME CONTECT NUMBER OF ANIMAL HUSBANDRY ?,English,No,No,,Requests an Animal Husbandry contact number; administrative information only.
+22077887,UTTAR PRADESH,VARANASI,2015,bhais ki problem,Hindi (Romanized),Unclear,Unclear,,Says 'buffalo problem' without specifying whether it is a health issue or describing a symptom.
+15679190,RAJASTHAN,JHALAWAR,2016,TELL ME ANIMAL DEEPT.,English,No,No,,Appears to request the Animal Husbandry Department; no animal-health concern or symptom is stated.
+24000803,HIMACHAL PRADESH,SHIMLA,2013,information regarding for cow disease ?,English,Yes,No,,Requests information about cow diseases generally; no individual symptom or case is described.
+10594446,UTTAR PRADESH,GORAKHPUR,2017,Cow is showing symptom of B.Q.,English,Yes,Yes,,"Reports a cow showing signs of B.Q.; this is a disease-related case, but no listed symptom code is explicitly stated."
+3441152,ASSAM,JORHAT,2022,QUERY REGARDING  A COW SHOWING THE SIGNS OF MASTITIS,English,Yes,Yes,,"Reports signs of mastitis in a cow; the text does not specify a hot or swollen udder, so no symptom code is assigned."
+3430111,ASSAM,KAMRUP,2022,FARMER ASKING FOR VETERINARY EXPERT.,English,Yes,No,,"Requests a veterinary expert; no animal, illness, or symptom is described."
+21924064,UTTAR PRADESH,PRATAPGARH,2015,animal ki jankari de,Hindi (Romanized),No,No,,Generic request for animal information; no health issue or symptom is specified.
+21886278,UTTAR PRADESH,ALLAHABAD,2015,LANGADI BIMARI HO GYA HAI KYA KARE,Hindi (Romanized),Yes,Yes,,"Describes a lameness/limping-related problem; severity is not stated, so the mild_limp code is not assigned."
+30205402,UTTAR PRADESH,MUZAFFARNAGAR,2014,BUFFALO KO COLD PROBLEM.,Hindi (Romanized; mixed with English),Yes,Yes,,Reports a cold problem in a buffalo; no existing contract code clearly matches the wording.
+3285818,GUJARAT,Mehsana,2024,Farmer asked about ox eat Herbicide applied grass,English,Yes,Yes,staggering_or_poison,"Reports an ox eating herbicide-treated grass, which clearly indicates poison exposure; this is covered by the existing staggering_or_poison code."
+11886307,UTTAR PRADESH,GHAZIPUR,2017,ANIMAL SCHEME ?,English,No,No,,Animal-scheme information request; no animal-health concern or symptom is stated.
+21952861,UTTAR PRADESH,PILIBHIT,2015,ASKING ABOUT VETERINARY RELATED PROBLEM,English,Unclear,Unclear,,Mentions an unspecified veterinary-related problem without describing the issue or symptom.
+6256807,UTTAR PRADESH,RAEBARELI,2018,pashu sambandhi jankari,Hindi (Romanized),Unclear,No,,Generic animal-related information request; no health issue or symptom is specified.
+11779250,UTTAR PRADESH,AGRA,2017,gopalak yojna information,Hindi (Romanized),No,No,,Asks for information about the Gopalak scheme; administrative/scheme information only.
+2725346,HIMACHAL PRADESH,HAMIRPUR,2024,Information regarding contact number of Nodal Officers Designated for Reporting of Lumpy Skin Disease in Hamirpur?,English,Yes,No,,"Requests contact details for officers handling lumpy-skin-disease reports; disease-related administration, not a symptom report."
+18897903,ASSAM,SONITPUR,2015,ASKING ABOUT THE TREATMENT OF DIARRHOEA OF A CALF.,English,Yes,Yes,,"Asks about treatment for diarrhoea in a calf; watery is not specified, so watery_diarrhoea is not assigned."
+9510021,BIHAR,MADHUBANI,2017,vacc. of brucella abortus,English,Yes,No,,"Brucella abortus vaccination query; preventive/vaccination topic, not a symptom report."
+7408323,HARYANA,PANCHKULA,2023,Information regarding poultry farming?,English,No,No,,General poultry-farming information request; no animal-health concern or symptom is specified.
+1759552,BIHAR,PURNEA,2019,PPR VACCINE,English,Yes,No,,"PPR vaccine query; preventive/vaccination topic, not a symptom report."
+11793556,UTTAR PRADESH,KHERI,2017,Asking about sankalp se siddhi yojana..,English,No,No,,Asks about a scheme; no animal-health concern or symptom is stated.
+2712747,HIMACHAL PRADESH,KULLU,2024,Information regarding contact number of animal husbandry department HP ?,English,No,No,,Requests Animal Husbandry Department contact details; administrative information only.
+21899024,UTTAR PRADESH,MATHURA,2015,ANIMAL RELATED PROBLAM,English,Unclear,Unclear,,Says only 'animal related problem'; the health topic and symptom are unspecified.
+3462422,ASSAM,MARIGOAN,2022,NEEDED VETENARY EXPERT,English,Yes,No,,Requests a veterinary expert; no individual symptom or case is described.
+18928112,ASSAM,JORHAT,2015,QUERY REGARDING DISEASE IN GOAT,English,Yes,Yes,,Asks about disease in a goat but gives no specific symptom that maps to an existing contract code.
