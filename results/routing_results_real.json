@@ -1,0 +1,99 @@
+{
+  "status": "synthetic_routing_benchmark_real_data_blocked",
+  "generated_at": "2026-12-04T13:31:56.045531+00:00",
+  "distance_method": {
+    "method": "haversine_straight_line_times_road_factor",
+    "road_distance_factor": 1.3,
+    "warning": "Estimated road distance only; not actual road-network routing."
+  },
+  "real_data_readiness": {
+    "village_file": "data/provisional/mandya_villages_top40_PROVISIONAL.csv",
+    "village_rows": 40,
+    "village_rows_with_coordinates": 0,
+    "veterinary_institution_file": "data/clean/vet_institutions_real.csv",
+    "veterinary_institution_rows": 0,
+    "real_mandya_routing_status": "blocked_missing_coordinates_and_institution_locations"
+  },
+  "synthetic_benchmark": {
+    "case_count": 12,
+    "synthetic_coordinates_only": true,
+    "start_coordinate_is_synthetic": true,
+    "red_cases": 3,
+    "amber_cases": 4,
+    "green_cases": 5,
+    "red_first_priority_verified": true,
+    "original_order_estimated_km": 41.03,
+    "priority_route_estimated_km": 40.38,
+    "estimated_distance_difference_km": 0.65,
+    "estimated_distance_savings_percent": 1.58,
+    "route_order": [
+      {
+        "case_id": "S01",
+        "order": 1,
+        "estimated_leg_km": 2.04
+      },
+      {
+        "case_id": "S04",
+        "order": 2,
+        "estimated_leg_km": 3.61
+      },
+      {
+        "case_id": "S09",
+        "order": 3,
+        "estimated_leg_km": 2.29
+      },
+      {
+        "case_id": "S11",
+        "order": 4,
+        "estimated_leg_km": 2.61
+      },
+      {
+        "case_id": "S02",
+        "order": 5,
+        "estimated_leg_km": 5.06
+      },
+      {
+        "case_id": "S05",
+        "order": 6,
+        "estimated_leg_km": 3.69
+      },
+      {
+        "case_id": "S07",
+        "order": 7,
+        "estimated_leg_km": 2.98
+      },
+      {
+        "case_id": "S08",
+        "order": 8,
+        "estimated_leg_km": 2.04
+      },
+      {
+        "case_id": "S03",
+        "order": 9,
+        "estimated_leg_km": 2.98
+      },
+      {
+        "case_id": "S06",
+        "order": 10,
+        "estimated_leg_km": 5.83
+      },
+      {
+        "case_id": "S12",
+        "order": 11,
+        "estimated_leg_km": 5.21
+      },
+      {
+        "case_id": "S10",
+        "order": 12,
+        "estimated_leg_km": 2.04
+      }
+    ]
+  },
+  "limitations": [
+    "No real Mandya village coordinates were available in the supplied village file.",
+    "The veterinary-institution file contained no institution records.",
+    "Synthetic coordinates do not represent actual Mandya geography.",
+    "The 1.3 factor is an approximation, not road-network distance.",
+    "Synthetic benchmark metrics are not real-world travel or service-performance results."
+  ]
+}

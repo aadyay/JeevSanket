@@ -109,3 +109,18 @@ def test_output_matches_contract():
         "order",
         "leg_km",
     }
+
+
+
+def test_road_distance_uses_1_3_approximation():
+    cases = [
+        make_case("C1", "green", False, 15.20, 75.77),
+    ]
+
+    result = order_queue(
+        cases,
+        start={"lat": 15.20, "lon": 75.70},
+    )
+
+    # Approximately 7.51 km straight-line distance × 1.3.
+    assert abs(result["items"][0]["leg_km"] - 9.76) < 0.02

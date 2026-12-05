@@ -1,0 +1,514 @@
+{
+  "status": "synthetic_evaluation_with_real_context",
+  "generated_at": "2026-12-05T06:29:34.085995+00:00",
+  "rule": {
+    "version": "k5-v1",
+    "window_days": 7,
+    "minimum_case_reports": 2
+  },
+  "input_context": {
+    "village_file": "data\\provisional\\mandya_villages_top40_PROVISIONAL.csv",
+    "village_count": 40,
+    "unique_village_ids": 40,
+    "population_subset": {
+      "cattle": 39108,
+      "buffalo": 8406,
+      "combined": 47514,
+      "status": "provisional_top_40_subset_not_district_total",
+      "census_year": "2019"
+    },
+    "disease_evidence_file": "data\\clean\\disease_params.csv",
+    "disease_records": 4,
+    "diseases": [
+      "Foot and Mouth Disease",
+      "Lumpy Skin Disease"
+    ],
+    "source_ids": [
+      "BAHS2025_Table16",
+      "NADRES2_0"
+    ],
+    "attack_rate_values_available": 0,
+    "mortality_values_available": 0,
+    "seasonality_values_available": 0,
+    "use_of_disease_evidence": "Context only. No disease rate, mortality value or seasonality was inferred from national counts or district alert messaging."
+  },
+  "simulation_assumptions": [
+    "All case events are synthetic and are not observed Mandya cases.",
+    "Each outbreak episode has two synthetic reports in one village.",
+    "Fifteen episodes have report-onset gaps from 1 to 7 days.",
+    "Five episodes have an 8-day gap to test the detector window boundary.",
+    "Each case in an episode receives the same reporting delay.",
+    "Twenty distinct provisional village IDs are used for outbreak scenarios.",
+    "Ten additional village IDs are used for constructed background report pairs.",
+    "Background pairs are deliberately clustered stress cases, not observed non-outbreak cases or an estimate of real false alerts.",
+    "The provisional cattle and buffalo population is contextual metadata only; it does not determine synthetic case counts."
+  ],
+  "metric_definitions": {
+    "detection_rate": "Detected synthetic outbreak episodes divided by all 20 episodes.",
+    "median_detection_latency_days": "Median time from first synthetic case onset to detector alert among detected episodes.",
+    "median_days_earlier_vs_14_day_baseline": "14-day scenario median latency minus the current scenario median latency."
+  },
+  "results_by_reporting_delay_days": {
+    "3": {
+      "total_episodes": 20,
+      "detected_episodes": 15,
+      "missed_episodes": 5,
+      "detection_rate": 0.75,
+      "median_detection_latency_days": 7.0,
+      "episode_details": [
+        {
+          "episode": 1,
+          "village_id": "village_614120",
+          "case_onset_gap_days": 1,
+          "detected": true,
+          "detection_latency_days": 4.0
+        },
+        {
+          "episode": 2,
+          "village_id": "village_614270",
+          "case_onset_gap_days": 2,
+          "detected": true,
+          "detection_latency_days": 5.0
+        },
+        {
+          "episode": 3,
+          "village_id": "village_614595",
+          "case_onset_gap_days": 3,
+          "detected": true,
+          "detection_latency_days": 6.0
+        },
+        {
+          "episode": 4,
+          "village_id": "village_614731",
+          "case_onset_gap_days": 4,
+          "detected": true,
+          "detection_latency_days": 7.0
+        },
+        {
+          "episode": 5,
+          "village_id": "village_614495",
+          "case_onset_gap_days": 5,
+          "detected": true,
+          "detection_latency_days": 8.0
+        },
+        {
+          "episode": 6,
+          "village_id": "village_614625",
+          "case_onset_gap_days": 6,
+          "detected": true,
+          "detection_latency_days": 9.0
+        },
+        {
+          "episode": 7,
+          "village_id": "village_613488",
+          "case_onset_gap_days": 7,
+          "detected": true,
+          "detection_latency_days": 10.0
+        },
+        {
+          "episode": 8,
+          "village_id": "village_614623",
+          "case_onset_gap_days": 1,
+          "detected": true,
+          "detection_latency_days": 4.0
+        },
+        {
+          "episode": 9,
+          "village_id": "village_614754",
+          "case_onset_gap_days": 2,
+          "detected": true,
+          "detection_latency_days": 5.0
+        },
+        {
+          "episode": 10,
+          "village_id": "village_614298",
+          "case_onset_gap_days": 3,
+          "detected": true,
+          "detection_latency_days": 6.0
+        },
+        {
+          "episode": 11,
+          "village_id": "village_614629",
+          "case_onset_gap_days": 4,
+          "detected": true,
+          "detection_latency_days": 7.0
+        },
+        {
+          "episode": 12,
+          "village_id": "village_613940",
+          "case_onset_gap_days": 5,
+          "detected": true,
+          "detection_latency_days": 8.0
+        },
+        {
+          "episode": 13,
+          "village_id": "village_614621",
+          "case_onset_gap_days": 6,
+          "detected": true,
+          "detection_latency_days": 9.0
+        },
+        {
+          "episode": 14,
+          "village_id": "village_614336",
+          "case_onset_gap_days": 7,
+          "detected": true,
+          "detection_latency_days": 10.0
+        },
+        {
+          "episode": 15,
+          "village_id": "village_614644",
+          "case_onset_gap_days": 1,
+          "detected": true,
+          "detection_latency_days": 4.0
+        },
+        {
+          "episode": 16,
+          "village_id": "village_614289",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 17,
+          "village_id": "village_614719",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 18,
+          "village_id": "village_614684",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 19,
+          "village_id": "village_614652",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 20,
+          "village_id": "village_614458",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        }
+      ],
+      "median_days_earlier_vs_14_day_baseline": 11.0
+    },
+    "7": {
+      "total_episodes": 20,
+      "detected_episodes": 15,
+      "missed_episodes": 5,
+      "detection_rate": 0.75,
+      "median_detection_latency_days": 11.0,
+      "episode_details": [
+        {
+          "episode": 1,
+          "village_id": "village_614120",
+          "case_onset_gap_days": 1,
+          "detected": true,
+          "detection_latency_days": 8.0
+        },
+        {
+          "episode": 2,
+          "village_id": "village_614270",
+          "case_onset_gap_days": 2,
+          "detected": true,
+          "detection_latency_days": 9.0
+        },
+        {
+          "episode": 3,
+          "village_id": "village_614595",
+          "case_onset_gap_days": 3,
+          "detected": true,
+          "detection_latency_days": 10.0
+        },
+        {
+          "episode": 4,
+          "village_id": "village_614731",
+          "case_onset_gap_days": 4,
+          "detected": true,
+          "detection_latency_days": 11.0
+        },
+        {
+          "episode": 5,
+          "village_id": "village_614495",
+          "case_onset_gap_days": 5,
+          "detected": true,
+          "detection_latency_days": 12.0
+        },
+        {
+          "episode": 6,
+          "village_id": "village_614625",
+          "case_onset_gap_days": 6,
+          "detected": true,
+          "detection_latency_days": 13.0
+        },
+        {
+          "episode": 7,
+          "village_id": "village_613488",
+          "case_onset_gap_days": 7,
+          "detected": true,
+          "detection_latency_days": 14.0
+        },
+        {
+          "episode": 8,
+          "village_id": "village_614623",
+          "case_onset_gap_days": 1,
+          "detected": true,
+          "detection_latency_days": 8.0
+        },
+        {
+          "episode": 9,
+          "village_id": "village_614754",
+          "case_onset_gap_days": 2,
+          "detected": true,
+          "detection_latency_days": 9.0
+        },
+        {
+          "episode": 10,
+          "village_id": "village_614298",
+          "case_onset_gap_days": 3,
+          "detected": true,
+          "detection_latency_days": 10.0
+        },
+        {
+          "episode": 11,
+          "village_id": "village_614629",
+          "case_onset_gap_days": 4,
+          "detected": true,
+          "detection_latency_days": 11.0
+        },
+        {
+          "episode": 12,
+          "village_id": "village_613940",
+          "case_onset_gap_days": 5,
+          "detected": true,
+          "detection_latency_days": 12.0
+        },
+        {
+          "episode": 13,
+          "village_id": "village_614621",
+          "case_onset_gap_days": 6,
+          "detected": true,
+          "detection_latency_days": 13.0
+        },
+        {
+          "episode": 14,
+          "village_id": "village_614336",
+          "case_onset_gap_days": 7,
+          "detected": true,
+          "detection_latency_days": 14.0
+        },
+        {
+          "episode": 15,
+          "village_id": "village_614644",
+          "case_onset_gap_days": 1,
+          "detected": true,
+          "detection_latency_days": 8.0
+        },
+        {
+          "episode": 16,
+          "village_id": "village_614289",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 17,
+          "village_id": "village_614719",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 18,
+          "village_id": "village_614684",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 19,
+          "village_id": "village_614652",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 20,
+          "village_id": "village_614458",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        }
+      ],
+      "median_days_earlier_vs_14_day_baseline": 7.0
+    },
+    "14": {
+      "total_episodes": 20,
+      "detected_episodes": 15,
+      "missed_episodes": 5,
+      "detection_rate": 0.75,
+      "median_detection_latency_days": 18.0,
+      "episode_details": [
+        {
+          "episode": 1,
+          "village_id": "village_614120",
+          "case_onset_gap_days": 1,
+          "detected": true,
+          "detection_latency_days": 15.0
+        },
+        {
+          "episode": 2,
+          "village_id": "village_614270",
+          "case_onset_gap_days": 2,
+          "detected": true,
+          "detection_latency_days": 16.0
+        },
+        {
+          "episode": 3,
+          "village_id": "village_614595",
+          "case_onset_gap_days": 3,
+          "detected": true,
+          "detection_latency_days": 17.0
+        },
+        {
+          "episode": 4,
+          "village_id": "village_614731",
+          "case_onset_gap_days": 4,
+          "detected": true,
+          "detection_latency_days": 18.0
+        },
+        {
+          "episode": 5,
+          "village_id": "village_614495",
+          "case_onset_gap_days": 5,
+          "detected": true,
+          "detection_latency_days": 19.0
+        },
+        {
+          "episode": 6,
+          "village_id": "village_614625",
+          "case_onset_gap_days": 6,
+          "detected": true,
+          "detection_latency_days": 20.0
+        },
+        {
+          "episode": 7,
+          "village_id": "village_613488",
+          "case_onset_gap_days": 7,
+          "detected": true,
+          "detection_latency_days": 21.0
+        },
+        {
+          "episode": 8,
+          "village_id": "village_614623",
+          "case_onset_gap_days": 1,
+          "detected": true,
+          "detection_latency_days": 15.0
+        },
+        {
+          "episode": 9,
+          "village_id": "village_614754",
+          "case_onset_gap_days": 2,
+          "detected": true,
+          "detection_latency_days": 16.0
+        },
+        {
+          "episode": 10,
+          "village_id": "village_614298",
+          "case_onset_gap_days": 3,
+          "detected": true,
+          "detection_latency_days": 17.0
+        },
+        {
+          "episode": 11,
+          "village_id": "village_614629",
+          "case_onset_gap_days": 4,
+          "detected": true,
+          "detection_latency_days": 18.0
+        },
+        {
+          "episode": 12,
+          "village_id": "village_613940",
+          "case_onset_gap_days": 5,
+          "detected": true,
+          "detection_latency_days": 19.0
+        },
+        {
+          "episode": 13,
+          "village_id": "village_614621",
+          "case_onset_gap_days": 6,
+          "detected": true,
+          "detection_latency_days": 20.0
+        },
+        {
+          "episode": 14,
+          "village_id": "village_614336",
+          "case_onset_gap_days": 7,
+          "detected": true,
+          "detection_latency_days": 21.0
+        },
+        {
+          "episode": 15,
+          "village_id": "village_614644",
+          "case_onset_gap_days": 1,
+          "detected": true,
+          "detection_latency_days": 15.0
+        },
+        {
+          "episode": 16,
+          "village_id": "village_614289",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 17,
+          "village_id": "village_614719",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 18,
+          "village_id": "village_614684",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 19,
+          "village_id": "village_614652",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        },
+        {
+          "episode": 20,
+          "village_id": "village_614458",
+          "case_onset_gap_days": 8,
+          "detected": false,
+          "detection_latency_days": null
+        }
+      ],
+      "median_days_earlier_vs_14_day_baseline": 0.0
+    }
+  },
+  "constructed_background_stress_test": {
+    "constructed_background_report_pairs": 10,
+    "alerts_from_constructed_background_pairs": 10
+  },
+  "limitations": [
+    "This is a synthetic software-rule evaluation, not a field validation.",
+    "The 40-village population subset is provisional and is not a district-wide denominator.",
+    "No usable village coordinates were supplied.",
+    "No verified Mandya attack rates, mortality rates or disease seasonality were available in the inspected evidence.",
+    "Synthetic detection and false-alert metrics must not be presented as observed disease outcomes or real-world predictive performance."
+  ]
+}

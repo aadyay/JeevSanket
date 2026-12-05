@@ -4,10 +4,14 @@ from math import radians, sin, cos, sqrt, atan2
 
 
 EARTH_RADIUS_KM = 6371.0
+ROAD_DISTANCE_FACTOR = 1.3
 
 
 def _distance_km(lat1, lon1, lat2, lon2):
-    """Return approximate great-circle distance between two coordinates."""
+    """Return a rough distance estimate: straight-line distance × 1.3.
+
+    This is a proxy, not a road-network routing calculation.
+    """
     lat1, lon1, lat2, lon2 = map(
         radians, (float(lat1), float(lon1), float(lat2), float(lon2))
     )
@@ -20,7 +24,8 @@ def _distance_km(lat1, lon1, lat2, lon2):
         + cos(lat1) * cos(lat2) * sin(dlon / 2) ** 2
     )
 
-    return 2 * EARTH_RADIUS_KM * atan2(sqrt(a), sqrt(1 - a))
+    straight_line_km = 2 * EARTH_RADIUS_KM * atan2(sqrt(a), sqrt(1 - a))
+    return straight_line_km * ROAD_DISTANCE_FACTOR
 
 
 def _coordinates(case):
