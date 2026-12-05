@@ -186,6 +186,14 @@
         <button id="confirmSymptoms" class="primary-button" type="button"
                 data-i18n="confirmReport">Confirm report</button>
       </div>
+      <div id="photoSection" class="content-panel">
+        <h3 data-i18n="addPhoto">Add an animal photo</h3>
+        <p id="photoAnimal" class="form-message"></p>
+        <input id="animalPhoto" type="file" accept="image/*">
+        <button id="uploadPhotoButton" class="secondary-button" type="button"
+                data-i18n="uploadPhoto">Upload photo</button>
+        <p id="photoMessage" class="form-message"></p>
+      </div>
     </section>
 
     <section id="resultSection" class="content-section hidden">
@@ -215,15 +223,6 @@
       </button>
     </section>
 
-    <section id="photoSection" class="content-section hidden">
-      <div class="content-panel">
-        <h3 data-i18n="addPhoto">Add an animal photo</h3>
-        <input id="animalPhoto" type="file" accept="image/*">
-        <button id="uploadPhotoButton" class="secondary-button" type="button"
-                data-i18n="uploadPhoto">Upload photo</button>
-        <p id="photoMessage" class="form-message"></p>
-      </div>
-    </section>
 
     <section id="familyVisitSection" class="content-section hidden">
       <div class="content-panel visit-panel">
@@ -444,6 +443,7 @@
 
     let currentLanguage = localStorage.getItem("js_language") || "English";
     let currentCaseId = null;
+    let currentVisitCaseId = null;
     let currentSymptoms = [];
     let currentNotificationId = null;
     let recognition = null;
@@ -646,7 +646,7 @@
   }
 }
 
-    
+
 function setupVoice() {
   const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -742,6 +742,10 @@ function setupVoice() {
         showMessage("intakeMessage", t("sending"));
         const result = await api.intake(text, animalId, null, currentLanguage);
         currentCaseId = result.case_id || result.id;
+	const selectedOption = $("animalId").selectedOptions[0];
+        ? `${selectedOption.textContent} | ID: ${animalId}`
+           ? `${selectedOption.textContent} · ID: ${animalId}`
+           : "";
         if (!currentCaseId) throw new Error("Missing case ID");
 
         $("heardText").textContent = result.transcript || result.heard_text || text;
@@ -763,7 +767,50 @@ function setupVoice() {
       }
     }
 
-    
+
+async function uploadPhoto() {
+  const file = $("animalPhoto").files[0];
+
+  if (!currentCaseId) {
+    showMessage("photoMessage", t("reportFailed"), "error");
+    return;
+  }
+
+  if (!file) {
+    showMessage("photoMessage", t("selectPhoto"), "error");
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    showMessage("photoMessage", t("photoFailed"), "error");
+    $("animalPhoto").value = "";
+    return;
+  }
+
+  const button = $("uploadPhotoButton");
+
+  try {
+    button.disabled = true;
+    showMessage("photoMessage", t("sending"));
+
+    const result = await api.uploadPhoto(currentCaseId, file);
+
+    if (result.offline || result.queued) {
+      showMessage("photoMessage", result.message || t("photoFailed"), "error");
+      return;
+    }
+
+    showMessage("photoMessage", t("photoUploaded"), "success");
+    $("animalPhoto").value = "";
+
+  } catch (error) {
+    console.error("Photo upload failed:", error);
+    showMessage("photoMessage", error.message || t("photoFailed"), "error");
+
+  } finally {
+    button.disabled = false;
+  }
+}
 async function confirmReport() {
   if (!currentCaseId) return;
 
@@ -819,9 +866,7 @@ async function confirmReport() {
       result.next_step || result.next_action || "";
 
     showSection("resultSection");
-    showSection("photoSection");
     showMessage("confirmationMessage", t("confirmed"), "success");
-
     loadNotifications();
 
   } catch (error) {
@@ -890,12 +935,13 @@ async function confirmReport() {
     if (!visit) {
       $("familyVisitSection").classList.add("hidden");
       currentNotificationId = null;
+      currentVisitCaseId = null;
       return;
     }
 
     // Backend field is notification_id, not id.
     currentNotificationId = visit.notification_id;
-    currentCaseId = visit.case_id;
+    currentVisitCaseId = visit.case_id;
 
     $("familyVisitMessage").textContent =
       visit.message || t("notificationVisit");
@@ -912,9 +958,9 @@ async function confirmReport() {
 }
 
     async function respondToVisit(visited) {
-      if (!currentCaseId) return;
+      if (!currentVisitCaseId) return;
       try {
-        await api.familyConfirm(currentCaseId, visited);
+        await api.familyConfirm(currentVisitCaseId, visited);
         if (currentNotificationId) {
           await api.acknowledgeNotification(currentNotificationId);
         }
@@ -969,9 +1015,7 @@ async function confirmReport() {
         currentSymptoms = [];
         $("symptomText").value = "";
         $("confirmationSection").classList.add("hidden");
-        $("resultSection").classList.add("hidden");
-        $("photoSection").classList.add("hidden");
-        $("report").scrollIntoView({ behavior:"smooth" });
+        $("resultSection").classList.add("hidden");            	$("report").scrollIntoView({ behavior:"smooth" });
       });
       $("missedCallButton").addEventListener("click", () => {
         $("incomingCall").classList.remove("hidden");

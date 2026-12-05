@@ -363,18 +363,25 @@
     }
 
     @media (max-width: 1050px) {
-      .u-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 760px) {
-      .u-layout { grid-template-columns: 1fr; margin-top: 15px; }
-      .u-sidebar { position: static; padding: 10px; }
-      .u-nav { flex-direction: row; overflow-x: auto; }
-      .u-nav a { white-space: nowrap; }
-      .u-sidebar-label { display: none; }
-      .u-grid.two, .u-roi-grid { grid-template-columns: 1fr; }
-      .u-operator { display: none; }
-      .u-topbar { min-height: 65px; }
-    }
+      @media (max-width: 760px) {
+  .u-layout {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 15px;
+  }
+
+  .u-sidebar {
+    position: static;
+    padding: 10px;
+    min-width: 0;
+  }
+
+  .u-nav { flex-direction: row; overflow-x: auto; }
+  .u-nav a { white-space: nowrap; }
+  .u-sidebar-label { display: none; }
+  .u-grid.two, .u-roi-grid { grid-template-columns: 1fr; }
+  .u-operator { display: none; }
+  .u-topbar { min-height: 65px; }
+}
     @media (max-width: 480px) {
       .u-grid.four { grid-template-columns: 1fr 1fr; gap: 9px; }
       .u-card { padding: 14px; }
