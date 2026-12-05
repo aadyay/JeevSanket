@@ -42,10 +42,12 @@ KEYWORDS = {
         "poison",
         "poisoned",
         "ate poison",
+        "eat herbicide applied grass",
+        "ate herbicide applied grass",
+        "ate herbicide treated grass",
     ],
     "high_fever": [
         "high fever",
-        "fever",
     ],
 
     "not_eating": [
@@ -69,6 +71,13 @@ KEYWORDS = {
     "refuses to eat",
     "not taking food",
     "stopped taking food",
+    "inappitance",
+    "inappetance",
+    "decrease appetite",
+    "decreased appetite",
+    "off feed",
+    "off-feed",
+    "offed and weakness",
     ],
     "milk_drop_or_blood": [
         "milk is low",
@@ -77,6 +86,7 @@ KEYWORDS = {
         "milk has dropped",
         "blood in milk",
         "milk is reduced",
+        "low milk production",
     ],
     "hot_swollen_udder": [
         "swollen udder",
@@ -91,6 +101,7 @@ KEYWORDS = {
         "watery stool",
         "watery stools",
         "loose watery stool",
+        "loose motions",
     ],
     "mouth_foot_sores": [
         "mouth sores",

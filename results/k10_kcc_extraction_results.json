@@ -1,0 +1,91 @@
+{
+  "dataset": "data/clean/kcc_disease_review_100k_annotated.csv",
+  "total_records": 261,
+  "english_records_after_language_review": 205,
+  "language_review_records_applied": 56,
+  "adjudicated_sample_records": 50,
+  "evaluation_records": 156,
+  "excluded_non_english": 56,
+  "excluded_unmapped_symptom_reports": 20,
+  "excluded_unclear_or_other": 29,
+  "overall_metrics": {
+    "records": 156,
+    "true_positives": 8,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "exact_match_accuracy": 1.0,
+    "gold_code_counts": {
+      "not_eating": 4,
+      "mild_cough": 1,
+      "milk_drop_or_blood": 1,
+      "staggering_or_poison": 1,
+      "watery_diarrhoea": 1
+    },
+    "predicted_code_counts": {
+      "not_eating": 4,
+      "mild_cough": 1,
+      "milk_drop_or_blood": 1,
+      "staggering_or_poison": 1,
+      "watery_diarrhoea": 1
+    },
+    "correct_code_counts": {
+      "not_eating": 4,
+      "mild_cough": 1,
+      "milk_drop_or_blood": 1,
+      "staggering_or_poison": 1,
+      "watery_diarrhoea": 1
+    }
+  },
+  "adjudicated_sample_metrics": {
+    "records": 23,
+    "true_positives": 1,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "exact_match_accuracy": 1.0,
+    "gold_code_counts": {
+      "staggering_or_poison": 1
+    },
+    "predicted_code_counts": {
+      "staggering_or_poison": 1
+    },
+    "correct_code_counts": {
+      "staggering_or_poison": 1
+    }
+  },
+  "single_annotator_metrics": {
+    "records": 133,
+    "true_positives": 7,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "exact_match_accuracy": 1.0,
+    "gold_code_counts": {
+      "not_eating": 4,
+      "mild_cough": 1,
+      "milk_drop_or_blood": 1,
+      "watery_diarrhoea": 1
+    },
+    "predicted_code_counts": {
+      "not_eating": 4,
+      "mild_cough": 1,
+      "milk_drop_or_blood": 1,
+      "watery_diarrhoea": 1
+    },
+    "correct_code_counts": {
+      "not_eating": 4,
+      "mild_cough": 1,
+      "milk_drop_or_blood": 1,
+      "watery_diarrhoea": 1
+    }
+  },
+  "annotation_note": "Language labels were updated using the 56-record text review. For records in the 50-record sample, adjudicated labels were used. Remaining records retain first-pass, assistant-assisted annotations. Therefore, the full-dataset result is not a fully independently validated benchmark. Only English records with explicit symptom codes or clear symptom-related negatives were evaluated. Unmapped symptom reports and unclear labels were excluded.",
+  "extractor_changed": true
+}

@@ -24,7 +24,7 @@ def test_red_flag_symptom():
 
 def test_multiple_symptoms():
     result = extract_symptoms(
-        "cow has fever and is not eating",
+        "cow has high fever and is not eating",
         "en",
     )
 
@@ -93,3 +93,52 @@ def test_natural_variations_of_not_eating():
         result = extract_symptoms(text, "en")
         assert result["symptoms"] == ["not_eating"], text
         assert result["confidence"] == 0.85, text
+
+
+def test_inappitance_is_recognized_as_not_eating():
+    result = extract_symptoms("cow showing signs of inappitance", "en")
+    assert result["symptoms"] == ["not_eating"]
+
+
+def test_decrease_appetite_is_recognized_as_not_eating():
+    result = extract_symptoms("bull showing decrease appetite", "en")
+    assert result["symptoms"] == ["not_eating"]
+
+
+def test_low_milk_production_is_recognized():
+    result = extract_symptoms("low milk production in goat", "en")
+    assert result["symptoms"] == ["milk_drop_or_blood"]
+
+
+def test_loose_motions_are_recognized_as_diarrhoea():
+    result = extract_symptoms("how to control loose motions in cow", "en")
+    assert result["symptoms"] == ["watery_diarrhoea"]
+
+
+def test_ephemeral_fever_is_not_misclassified_as_high_fever():
+    result = extract_symptoms("bull is suffering from ephemeral fever", "en")
+    assert "high_fever" not in result["symptoms"]
+
+
+def test_offed_with_weakness_is_recognized_as_not_eating():
+    result = extract_symptoms(
+        "young ducklings are suffering from offed and weakness", "en"
+    )
+    assert "not_eating" in result["symptoms"]
+
+
+def test_herbicide_applied_grass_ingestion_is_recognized_as_poisoning():
+    result = extract_symptoms(
+        "Farmer asked about ox eat Herbicide applied grass", "en"
+    )
+    assert "staggering_or_poison" in result["symptoms"]
+
+
+def test_ate_herbicide_treated_grass_is_recognized_as_poisoning():
+    result = extract_symptoms("ox ate herbicide-treated grass", "en")
+    assert "staggering_or_poison" in result["symptoms"]
+
+
+def test_denied_herbicide_ingestion_is_not_recognized_as_poisoning():
+    result = extract_symptoms("ox did not eat herbicide applied grass", "en")
+    assert "staggering_or_poison" not in result["symptoms"]
