@@ -91,15 +91,18 @@ Example command:
 
 ```bash
 PYTHONPATH=. python scripts/evaluate_outbreak_real.py \
-  --villages /path/to/approved_mandya_villages.csv
+  --villages data/provisional/mandya_villages_top40_PROVISIONAL.csv \
+  --output /tmp/outbreak_results_k12_recheck.json
 ```
 
 The disease evidence file defaults to `data/clean/disease_params.csv`.
 The output defaults to `results/outbreak_results_real.json`.
 
-The village CSV must be supplied explicitly. The provisional source file
-used for the current run was held at `/tmp/mandya_villages_provisional.csv`;
-that temporary path is not portable to another machine.
+The village CSV must be supplied explicitly. The reproduced evaluation
+used the repository-relative provisional file
+`data/provisional/mandya_villages_top40_PROVISIONAL.csv`. The output was
+written to `/tmp/outbreak_results_k12_recheck.json` to avoid overwriting
+the existing result artifact.
 
 ## 7. Limitations and dependencies
 
