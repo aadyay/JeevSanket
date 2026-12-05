@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JeevSanket | Login</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <main class="login-container">
+        <section class="login-card">
+
+            <div class="login-brand">
+                <h1>JeevSanket</h1>
+                <p>Livestock Health Assistance</p>
+            </div>
+
+            <h2>Welcome Back</h2>
+            <p class="login-description">
+                Sign in to continue to your dashboard.
+            </p>
+
+            <form id="loginForm">
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        placeholder="Enter your username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <p id="loginError" class="error-message" role="alert"></p>
+
+                <button type="submit" id="loginButton">
+                    Sign In
+                </button>
+
+            </form>
+
+            <p class="login-footer">
+                JeevSanket · This is guidance, not a diagnosis.
+            </p>
+
+        </section>
+    </main>
+
+    <script src="/static/js/api.js"></script>
+
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const loginError = document.getElementById("loginError");
+        const loginButton = document.getElementById("loginButton");
+
+        loginForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            loginError.textContent = "";
+            loginButton.disabled = true;
+            loginButton.textContent = "Signing in...";
+
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+
+            try {
+                const user = await JeevSanketAPI.login(username, password);
+
+                // Redirect users to their role-specific dashboard.
+                const dashboards = {
+                    farmer: "/static/farmer.html",
+                    paravet: "/static/paravet.html",
+                    union: "/static/union.html"
+                };
+
+                const destination = dashboards[user.role];
+
+                if (!destination) {
+                    throw new Error("Your account does not have a valid dashboard.");
+                }
+
+                window.location.href = destination;
+
+            } catch (error) {
+                loginError.textContent = error.message;
+                loginButton.disabled = false;
+                loginButton.textContent = "Sign In";
+            }
+        });
+    </script>
+
+</body>
+</html>

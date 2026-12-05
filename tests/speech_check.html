@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JeevSanket | Voice Accuracy Check</title>
+<style>
+:root {
+  --page:#f7f5ed; --surface:#fffefa; --text:#26372b;
+  --muted:#788174; --green:#416b49; --border:#e5e3d8;
+  --red:#a94438; --gold:#c39a52;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--page); color:var(--text);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+header {
+  background:#fffefa; border-bottom:1px solid var(--border);
+  padding:22px max(20px,calc((100% - 1100px)/2));
+}
+header small { color:var(--green); font-weight:700; letter-spacing:1.5px; }
+header h1 { margin:7px 0; font-size:25px; }
+header p { margin:0; color:var(--muted); }
+main { max-width:1100px; margin:25px auto; padding:0 18px 50px; }
+.panel {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:20px; margin-bottom:18px;
+}
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.stat { background:#f5f4eb; padding:15px; border-radius:10px; }
+.stat span { display:block; color:var(--muted); font-size:13px; }
+.stat strong { display:block; font-size:23px; margin-top:6px; }
+h2 { font-size:19px; margin:0 0 15px; }
+h3 { font-size:16px; margin:0 0 8px; }
+label { display:block; font-size:13px; font-weight:650; margin:12px 0 5px; }
+input,select,textarea {
+  width:100%; border:1px solid var(--border); border-radius:8px;
+  padding:10px; font:inherit; background:white; color:var(--text);
+}
+textarea { min-height:65px; resize:vertical; }
+button {
+  border:0; border-radius:8px; padding:10px 15px;
+  background:var(--green); color:white; font-weight:650;
+  cursor:pointer; margin:5px 5px 5px 0;
+}
+button.secondary { background:#e8eee5; color:var(--green-dark,#2e5037); }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.phrase {
+  border:1px solid var(--border); border-radius:11px;
+  padding:16px; margin:12px 0; background:#fff;
+}
+.phrase.done { border-left:5px solid var(--green); }
+.phrase.active { border-left:5px solid var(--gold); }
+.meta { color:var(--muted); font-size:12px; margin-bottom:8px; }
+.expected { font-size:17px; font-weight:650; margin:8px 0; }
+.transcript { color:var(--green); font-size:14px; }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.notice {
+  background:#f5f1e4; padding:12px; border-radius:8px;
+  color:#66552f; font-size:13px; line-height:1.5;
+}
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th,td { text-align:left; padding:10px; border-bottom:1px solid var(--border); }
+th { color:var(--muted); }
+#message { color:var(--green); font-size:13px; min-height:20px; }
+@media(max-width:700px) {
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .row { grid-template-columns:1fr; }
+  .panel { padding:14px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <small>JEEVSANKET · D8 VALIDATION</small>
+  <h1>Voice Accuracy Check</h1>
+  <p>Test symptom recognition across English, Hindi and Kannada.</p>
+</header>
+
+<main>
+  <div class="notice">
+    This tool uses your browser's Speech Recognition API. Microphone access
+    requires permission and a supported browser. Results measure the browser
+    transcript against the test phrase; they do not validate the complete
+    JeevSanket backend pipeline. Do not use real farmer or patient data.
+  </div>
+
+  <section class="panel">
+    <h2>Test summary</h2>
+    <div class="stats">
+      <div class="stat"><span>Completed phrases</span><strong id="completed">0 / 15</strong></div>
+      <div class="stat"><span>English accuracy</span><strong id="enAccuracy">—</strong></div>
+      <div class="stat"><span>Hindi accuracy</span><strong id="hiAccuracy">—</strong></div>
+      <div class="stat"><span>Kannada accuracy</span><strong id="knAccuracy">—</strong></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Test instructions</h2>
+    <ol>
+      <li>Choose a phrase and read it aloud exactly as displayed.</li>
+      <li>Allow microphone access when the browser asks.</li>
+      <li>Record in a quiet environment first, then repeat in moderate background noise.</li>
+      <li>Review the recognised transcript and correct it only if needed for accurate documentation.</li>
+      <li>Record missed or incorrectly recognised symptoms in the notes.</li>
+    </ol>
+    <label for="environment">Current test environment</label>
+    <select id="environment">
+      <option value="Quiet">Quiet</option>
+      <option value="Moderate background noise">Moderate background noise</option>
+      <option value="High background noise">High background noise</option>
+    </select>
+    <p id="message"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Phrase tests</h2>
+    <div id="phraseList"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Five worst-performing phrases</h2>
+    <p class="meta">Ranked by approximate word error rate. Results appear as tests are completed.</p>
+    <div id="worst">Complete some tests to see results.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Export results</h2>
+    <p class="meta">Export the phrase transcripts, environment, accuracy and symptom notes for review with Kavya.</p>
+    <button id="exportBtn">Export CSV</button>
+    <button class="secondary" id="resetBtn">Reset all test results</button>
+  </section>
+</main>
+
+<script>
+const phrases = [
+  {id:1,lang:"English",code:"en-IN",text:"My cow has stopped eating since yesterday."},
+  {id:2,lang:"English",code:"en-IN",text:"The animal has a high fever and is weak."},
+  {id:3,lang:"English",code:"en-IN",text:"My buffalo is producing less milk than usual."},
+  {id:4,lang:"English",code:"en-IN",text:"The cow has swelling near its udder."},
+  {id:5,lang:"English",code:"en-IN",text:"The animal is having difficulty walking."},
+
+  {id:6,lang:"Hindi",code:"hi-IN",text:"मेरी गाय ने कल से खाना बंद कर दिया है।"},
+  {id:7,lang:"Hindi",code:"hi-IN",text:"मेरे पशु को तेज बुखार है और वह कमजोर है।"},
+  {id:8,lang:"Hindi",code:"hi-IN",text:"मेरी भैंस पहले से कम दूध दे रही है।"},
+  {id:9,lang:"Hindi",code:"hi-IN",text:"गाय के थन के पास सूजन है।"},
+  {id:10,lang:"Hindi",code:"hi-IN",text:"पशु को चलने में परेशानी हो रही है।"},
+
+  {id:11,lang:"Kannada",code:"kn-IN",text:"ನನ್ನ ಹಸು ನಿನ್ನೆಯಿಂದ ಮೇವು ತಿನ್ನುತ್ತಿಲ್ಲ."},
+  {id:12,lang:"Kannada",code:"kn-IN",text:"ನನ್ನ ಹಸುವಿಗೆ ಜ್ವರ ಬಂದಿದೆ ಮತ್ತು ಅದು ನಿಶಕ್ತವಾಗಿದೆ."},
+  {id:13,lang:"Kannada",code:"kn-IN",text:"ನನ್ನ ಎಮ್ಮೆ ಮೊದಲಿಗಿಂತ ಕಡಿಮೆ ಹಾಲು ಕೊಡುತ್ತಿದೆ."},
+  {id:14,lang:"Kannada",code:"kn-IN",text:"ಹಸುವಿನ ಕೆಚ್ಚಲಿನ ಹತ್ತಿರ ಊತವಿದೆ."},
+  {id:15,lang:"Kannada",code:"kn-IN",text:"ಪ್ರಾಣಿಗೆ ನಡೆಯಲು ತೊಂದರೆಯಾಗುತ್ತಿದೆ."}
+];
+
+const results = {};
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRecognition = null;
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function words(text) {
+  return String(text || "").toLocaleLowerCase()
+    .normalize("NFC").match(/[\p{L}\p{N}]+/gu) || [];
+}
+
+function wordErrors(expected, actual) {
+  const a = words(expected), b = words(actual);
+  if (!a.length) return 0;
+  const dp = Array.from({length:a.length+1},(_,i)=>[i]);
+  for (let j=0;j<=b.length;j++) dp[0][j]=j;
+  for (let i=1;i<=a.length;i++) {
+    for (let j=1;j<=b.length;j++) {
+      dp[i][j] = Math.min(
+        dp[i-1][j]+1,
+        dp[i][j-1]+1,
+        dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1)
+      );
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function score(phrase, result) {
+  const expected = words(phrase.text).length;
+  const errors = wordErrors(phrase.text, result.transcript);
+  return expected ? Math.max(0,1-errors/expected) : 0;
+}
+
+function render() {
+  document.getElementById("phraseList").innerHTML = phrases.map(p => {
+    const r = results[p.id] || {};
+    return `
+      <article class="phrase ${r.completed ? "done" : ""}" id="phrase-${p.id}">
+        <div class="meta">Phrase ${p.id} · ${p.lang} · ${p.code} ${r.completed ? "· Completed" : ""}</div>
+        <div class="expected">${escapeHTML(p.text)}</div>
+        <button onclick="recordPhrase(${p.id})" ${!SpeechRecognition ? "disabled" : ""}>Record phrase</button>
+        <button class="secondary" onclick="saveManual(${p.id})">Save transcript</button>
+        <label>Recognised transcript</label>
+        <textarea id="transcript-${p.id}" placeholder="Transcript will appear here...">${escapeHTML(r.transcript || "")}</textarea>
+        <div class="row">
+          <div>
+            <label>Noise condition</label>
+            <select id="noise-${p.id}">
+              ${["Quiet","Moderate background noise","High background noise"].map(x=>`<option ${r.noise===x?"selected":""}>${x}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label>Recognition assessment</label>
+            <select id="assessment-${p.id}">
+              ${["Not reviewed","Correct","Partially correct","Incorrect","No recognition"].map(x=>`<option ${r.assessment===x?"selected":""}>${x}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <label>Misheard words or symptoms / reviewer notes</label>
+        <input id="notes-${p.id}" value="${escapeHTML(r.notes || "")}" placeholder="Example: fever recognised as..." />
+        ${r.completed ? `<p class="transcript">Approximate word accuracy: ${(score(p,r)*100).toFixed(1)}%</p>` : ""}
+      </article>`;
+  }).join("");
+  updateSummary();
+}
+
+function saveManual(id) {
+  const p = phrases.find(x=>x.id===id);
+  const transcript = document.getElementById(`transcript-${id}`).value.trim();
+  results[id] = {
+    ...(results[id] || {}),
+    transcript,
+    noise:document.getElementById(`noise-${id}`).value,
+    assessment:document.getElementById(`assessment-${id}`).value,
+    notes:document.getElementById(`notes-${id}`).value.trim(),
+    completed:true
+  };
+  render();
+  document.getElementById("message").textContent = `Phrase ${id} saved.`;
+}
+
+function recordPhrase(id) {
+  if (!SpeechRecognition) {
+    document.getElementById("message").textContent =
+      "Speech recognition is not supported in this browser. Enter the transcript manually.";
+    return;
+  }
+  if (activeRecognition) {
+    try { activeRecognition.stop(); } catch(e) {}
+  }
+  const p = phrases.find(x=>x.id===id);
+  const recognition = new SpeechRecognition();
+  activeRecognition = recognition;
+  recognition.lang = p.code;
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  document.getElementById("message").textContent =
+    `Listening for phrase ${id} (${p.lang})...`;
+
+  recognition.onresult = event => {
+    document.getElementById(`transcript-${id}`).value =
+      event.results[0][0].transcript;
+    document.getElementById("message").textContent =
+      `Transcript received for phrase ${id}. Review and save it.`;
+  };
+  recognition.onerror = event => {
+    document.getElementById("message").textContent =
+      `Recognition error: ${event.error}. You can enter the transcript manually.`;
+  };
+  recognition.onend = () => { activeRecognition = null; };
+  try { recognition.start(); }
+  catch(e) {
+    activeRecognition = null;
+    document.getElementById("message").textContent =
+      "Could not start recording. Check microphone permission and try again.";
+  }
+}
+
+function updateSummary() {
+  const completed = phrases.filter(p=>results[p.id]?.completed);
+  document.getElementById("completed").textContent = `${completed.length} / 15`;
+
+  for (const [lang,key] of [["English","enAccuracy"],["Hindi","hiAccuracy"],["Kannada","knAccuracy"]]) {
+    const subset = completed.filter(p=>p.lang===lang);
+    const value = subset.length
+      ? subset.reduce((sum,p)=>sum+score(p,results[p.id]),0)/subset.length*100
+      : null;
+    document.getElementById(key).textContent = value===null ? "—" : `${value.toFixed(1)}%`;
+  }
+
+  const ranked = completed.map(p=>({
+    phrase:p, result:results[p.id],
+    accuracy:score(p,results[p.id])
+  })).sort((a,b)=>a.accuracy-b.accuracy).slice(0,5);
+
+  document.getElementById("worst").innerHTML = ranked.length
+    ? `<table><thead><tr><th>Phrase</th><th>Language</th><th>Accuracy</th><th>Notes</th></tr></thead><tbody>${
+      ranked.map(x=>`<tr><td>${escapeHTML(x.phrase.text)}</td><td>${x.phrase.lang}</td><td>${(x.accuracy*100).toFixed(1)}%</td><td>${escapeHTML(x.result.notes || "—")}</td></tr>`).join("")
+    }</tbody></table>`
+    : "Complete some tests to see results.";
+}
+
+function exportCSV() {
+  const header = ["Phrase ID","Language","Expected phrase","Recognised transcript",
+    "Noise condition","Assessment","Word accuracy percent","Misheard words or symptoms","Completed"];
+  const rows = phrases.map(p=>{
+    const r=results[p.id] || {};
+    return [p.id,p.lang,p.text,r.transcript||"",r.noise||"",
+      r.assessment||"Not reviewed",
+      r.completed?(score(p,r)*100).toFixed(1):"",
+      r.notes||"",r.completed?"Yes":"No"];
+  });
+  const csv = [header,...rows].map(row=>row.map(v=>
+    `"${String(v).replace(/"/g,'""')}"`
+  ).join(",")).join("\r\n");
+  const blob = new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href=url; a.download="jeevsanket-speech-check.csv"; a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById("exportBtn").addEventListener("click",exportCSV);
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if (!confirm("Clear all voice test results? Export your CSV first if you need it.")) return;
+  Object.keys(results).forEach(k=>delete results[k]);
+  render();
+  document.getElementById("message").textContent="All test results cleared.";
+});
+
+render();
+if (!SpeechRecognition) {
+  document.getElementById("message").textContent =
+    "Speech recognition is unavailable in this browser. Manual transcript entry is available.";
+}
+</script>
+</body>
+</html>

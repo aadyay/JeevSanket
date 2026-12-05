@@ -1,0 +1,916 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Union Command Centre | JeevSanket</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+
+  <style>
+    :root {
+      --u-green: #416b49;
+      --u-green-dark: #2e5037;
+      --u-green-soft: #e6eee3;
+      --u-gold: #c39a52;
+      --u-border: #e5e3d8;
+      --u-muted: #788174;
+      --u-surface: #fffefa;
+      --u-page: #f7f5ed;
+      --u-danger: #a94438;
+    }
+
+    body { background: var(--u-page); }
+
+    .u-topbar {
+      min-height: 76px;
+      padding: 12px clamp(18px, 5vw, 64px);
+      background: var(--u-surface);
+      border-bottom: 1px solid var(--u-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .u-brand { display: flex; align-items: center; gap: 12px; }
+    .u-brand-mark {
+      width: 43px; height: 43px; border-radius: 14px;
+      display: grid; place-items: center;
+      background: var(--u-green); color: white;
+      font: 700 25px Georgia, serif;
+    }
+    .u-brand strong, .u-brand small { display: block; }
+    .u-brand strong { font-size: 18px; }
+    .u-brand small { color: var(--u-muted); font-size: 12px; }
+
+    .u-top-actions { display: flex; align-items: center; gap: 10px; }
+    .u-operator {
+      color: var(--u-muted);
+      font-size: 13px;
+      text-align: right;
+    }
+    .u-operator strong { display: block; color: var(--u-text, #26372b); }
+
+    .u-button {
+      border: 1px solid var(--u-border);
+      border-radius: 11px;
+      padding: 10px 15px;
+      background: white;
+      color: #26372b;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .u-button:hover { background: #f0eee3; }
+    .u-button.primary {
+      background: var(--u-green);
+      border-color: var(--u-green);
+      color: white;
+    }
+    .u-button.primary:hover { background: var(--u-green-dark); }
+    .u-button.danger { color: var(--u-danger); }
+    .u-button:disabled { opacity: .55; cursor: not-allowed; }
+
+    .u-layout {
+      width: min(100% - 36px, 1440px);
+      margin: 26px auto 60px;
+      display: grid;
+      grid-template-columns: 225px minmax(0, 1fr);
+      gap: 25px;
+      align-items: start;
+    }
+
+    .u-sidebar {
+      position: sticky;
+      top: 100px;
+      background: var(--u-surface);
+      border: 1px solid var(--u-border);
+      border-radius: 19px;
+      padding: 17px 12px;
+    }
+    .u-sidebar-label {
+      padding: 5px 12px 12px;
+      color: var(--u-muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+    .u-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .u-nav a {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      text-decoration: none;
+      color: #596454;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .u-nav a:hover, .u-nav a.active {
+      background: var(--u-green-soft);
+      color: var(--u-green-dark);
+    }
+    .u-nav-icon { width: 20px; text-align: center; }
+
+    .u-main { min-width: 0; }
+    .u-welcome {
+      border-radius: 22px;
+      padding: 28px clamp(22px, 4vw, 40px);
+      background: #e9eddf;
+      margin-bottom: 22px;
+    }
+    .u-eyebrow {
+      color: var(--u-green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .u-welcome h1 {
+      margin: 7px 0;
+      font: 600 clamp(27px, 4vw, 38px)/1.15 Georgia, serif;
+      letter-spacing: -.6px;
+      color: #26372b;
+    }
+    .u-welcome p { margin: 8px 0 0; color: #687565; max-width: 650px; }
+    .u-welcome-meta {
+      display: flex; flex-wrap: wrap; gap: 9px;
+      margin-top: 17px;
+    }
+    .u-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.7);
+      color: #52634e;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .u-chip.simulated {
+      background: #f6ecd8;
+      color: #85642e;
+    }
+
+    .u-section { margin: 28px 0; scroll-margin-top: 100px; }
+    .u-section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+    .u-section-head h2 {
+      margin: 0;
+      font: 600 23px Georgia, serif;
+      color: #26372b;
+    }
+    .u-section-head p { margin: 4px 0 0; color: var(--u-muted); font-size: 13px; }
+    .u-grid { display: grid; gap: 14px; }
+    .u-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .u-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .u-card {
+      min-width: 0;
+      background: var(--u-surface);
+      border: 1px solid var(--u-border);
+      border-radius: 17px;
+      padding: 19px;
+      box-shadow: 0 8px 24px rgba(44,57,39,.035);
+    }
+    .u-stat-label { color: var(--u-muted); font-size: 12px; font-weight: 600; }
+    .u-stat-value {
+      margin: 9px 0 3px;
+      color: #26372b;
+      font: 600 30px Georgia, serif;
+      overflow-wrap: anywhere;
+    }
+    .u-stat-note { color: var(--u-muted); font-size: 11px; }
+    .u-stat-icon {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: var(--u-green-soft);
+      display: grid; place-items: center;
+      margin-bottom: 12px;
+    }
+
+    .u-panel {
+      background: var(--u-surface);
+      border: 1px solid var(--u-border);
+      border-radius: 17px;
+      overflow: hidden;
+    }
+    .u-panel-head {
+      padding: 16px 19px;
+      border-bottom: 1px solid var(--u-border);
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .u-panel-head h3 { margin: 0; font-size: 15px; }
+    .u-panel-body { padding: 18px; }
+
+    .u-table-wrap { overflow-x: auto; }
+    .u-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 690px;
+      font-size: 13px;
+    }
+    .u-table th {
+      text-align: left;
+      padding: 12px 15px;
+      color: var(--u-muted);
+      background: #f8f7f1;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      white-space: nowrap;
+    }
+    .u-table td {
+      padding: 14px 15px;
+      border-top: 1px solid #eeece3;
+      color: #394638;
+    }
+    .u-table tr:hover td { background: #fcfbf6; }
+
+    .u-status {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #efeee7;
+      color: #64695d;
+      white-space: nowrap;
+    }
+    .u-status.amber, .u-status.pending_union_approval {
+      background: #f8eed9; color: #89672f;
+    }
+    .u-status.red, .u-status.flagged, .u-status.needs_vet, .u-status.needs_transport {
+      background: #f7e6e2; color: #a04438;
+    }
+    .u-status.green, .u-status.approved, .u-status.visited {
+      background: #e5eee2; color: #416b49;
+    }
+
+    .u-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .u-field {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--u-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #fffefa;
+      color: #26372b;
+    }
+    .u-filter { width: auto; min-width: 135px; }
+    .u-field-label {
+      display: block; margin-bottom: 6px;
+      color: #65705f; font-size: 12px; font-weight: 700;
+    }
+
+    .u-alert {
+      border: 1px solid var(--u-border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fffefa;
+    }
+    .u-alert-top {
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 10px;
+    }
+    .u-alert h3 { margin: 9px 0 5px; font-size: 15px; }
+    .u-alert p { margin: 4px 0; color: var(--u-muted); font-size: 12px; }
+    .u-map-placeholder {
+      min-height: 175px;
+      display: grid; place-items: center;
+      padding: 22px;
+      text-align: center;
+      background:
+        linear-gradient(135deg, rgba(230,238,227,.65), rgba(240,238,227,.7));
+      border: 1px dashed #c9d3c2;
+      border-radius: 13px;
+      color: #64715e;
+    }
+    .u-map-placeholder strong { display: block; margin-bottom: 5px; color: #40533e; }
+
+    .u-payout-list { display: grid; gap: 11px; }
+    .u-payout {
+      padding: 15px;
+      border: 1px solid var(--u-border);
+      border-radius: 13px;
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 15px;
+    }
+    .u-payout strong { display: block; font-size: 14px; }
+    .u-payout small { display: block; color: var(--u-muted); margin-top: 4px; }
+    .u-payout-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .u-roi-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+    .u-input-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+    .u-roi-results {
+      background: #e9eddf;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .u-roi-results .u-stat-value { font-size: 27px; }
+    .u-roi-results p { margin: 4px 0 15px; color: #687565; font-size: 12px; }
+
+    .u-empty {
+      padding: 24px 15px;
+      color: var(--u-muted);
+      text-align: center;
+      font-size: 13px;
+    }
+    .u-error {
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 11px;
+      background: #f7e6e2;
+      color: #913f35;
+      font-size: 13px;
+    }
+    .u-loading { color: var(--u-muted); font-size: 13px; padding: 16px 0; }
+    .u-footer {
+      padding: 18px 0;
+      color: var(--u-muted);
+      font-size: 11px;
+      text-align: center;
+    }
+    .u-disclaimer {
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: #f0eee3;
+      color: #6b705f;
+      font-size: 11px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 1050px) {
+      .u-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .u-layout { grid-template-columns: 1fr; margin-top: 15px; }
+      .u-sidebar { position: static; padding: 10px; }
+      .u-nav { flex-direction: row; overflow-x: auto; }
+      .u-nav a { white-space: nowrap; }
+      .u-sidebar-label { display: none; }
+      .u-grid.two, .u-roi-grid { grid-template-columns: 1fr; }
+      .u-operator { display: none; }
+      .u-topbar { min-height: 65px; }
+    }
+    @media (max-width: 480px) {
+      .u-grid.four { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .u-card { padding: 14px; }
+      .u-stat-value { font-size: 24px; }
+      .u-input-grid { grid-template-columns: 1fr; }
+      .u-payout { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="u-topbar">
+    <div class="u-brand">
+      <div class="u-brand-mark">J</div>
+      <div>
+        <strong>JeevSanket</strong>
+        <small>Union Command Centre</small>
+      </div>
+    </div>
+    <div class="u-top-actions">
+      <div class="u-operator">
+        <strong id="operatorName">Union Operator</strong>
+        <span>Authorized access</span>
+      </div>
+      <button class="u-button" id="refreshButton" type="button">↻ Refresh</button>
+      <button class="u-button danger" id="logoutButton" type="button">Log out</button>
+    </div>
+  </header>
+
+  <div class="u-layout">
+    <aside class="u-sidebar">
+      <div class="u-sidebar-label">Workspace</div>
+      <nav class="u-nav">
+        <a class="active" href="#overview"><span class="u-nav-icon">⌂</span>Overview</a>
+        <a href="#cases"><span class="u-nav-icon">▤</span>Case management</a>
+        <a href="#outbreaks"><span class="u-nav-icon">⌖</span>Outbreak alerts</a>
+        <a href="#payouts"><span class="u-nav-icon">₹</span>Payout approvals</a>
+        <a href="#roi"><span class="u-nav-icon">◫</span>ROI calculator</a>
+        <a href="#notifications"><span class="u-nav-icon">♧</span>Notifications</a>
+      </nav>
+    </aside>
+
+    <main class="u-main">
+      <section class="u-welcome" id="overview">
+        <div class="u-eyebrow">JeevSanket · Programme oversight</div>
+        <h1>Union Command Centre</h1>
+        <p>Monitor reported cases, review outbreak alerts, oversee paravet visit payouts and understand programme costs.</p>
+        <div class="u-welcome-meta">
+          <span class="u-chip">● Union workspace</span>
+          <span class="u-chip simulated">SIMULATED DATA WHERE LABELLED</span>
+          <span class="u-chip" id="lastUpdated">Loading dashboard…</span>
+        </div>
+      </section>
+
+      <div id="pageError" class="u-error" hidden></div>
+
+      <section class="u-section">
+        <div class="u-section-head">
+          <div>
+            <h2>Programme overview</h2>
+            <p>Current figures returned by the Union services</p>
+          </div>
+        </div>
+        <div class="u-grid four">
+          <article class="u-card">
+            <div class="u-stat-icon">▤</div>
+            <div class="u-stat-label">Cases returned</div>
+            <div class="u-stat-value" id="statCases">—</div>
+            <div class="u-stat-note">Union case endpoint</div>
+          </article>
+          <article class="u-card">
+            <div class="u-stat-icon">⌖</div>
+            <div class="u-stat-label">Outbreak alerts</div>
+            <div class="u-stat-value" id="statAlerts">—</div>
+            <div class="u-stat-note">Includes simulated alerts</div>
+          </article>
+          <article class="u-card">
+            <div class="u-stat-icon">₹</div>
+            <div class="u-stat-label">Pending approvals</div>
+            <div class="u-stat-value" id="statPending">—</div>
+            <div class="u-stat-note">Awaiting Union review</div>
+          </article>
+          <article class="u-card">
+            <div class="u-stat-icon">◷</div>
+            <div class="u-stat-label">Notifications</div>
+            <div class="u-stat-value" id="statNotifications">—</div>
+            <div class="u-stat-note">Visible to this Union account</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="u-section" id="cases">
+        <div class="u-section-head">
+          <div>
+            <h2>Case management</h2>
+            <p>Review cases returned by the backend</p>
+          </div>
+          <div class="u-filters">
+            <select class="u-field u-filter" id="levelFilter" aria-label="Filter by triage level">
+              <option value="all">All triage levels</option>
+              <option value="green">Green</option>
+              <option value="amber">Amber</option>
+              <option value="red">Red</option>
+            </select>
+            <select class="u-field u-filter" id="statusFilter" aria-label="Filter by case status">
+              <option value="all">All statuses</option>
+              <option value="open">Open</option>
+              <option value="acknowledged">Acknowledged</option>
+              <option value="visited">Visited</option>
+              <option value="needs_vet">Needs vet</option>
+              <option value="needs_transport">Needs transport</option>
+            </select>
+          </div>
+        </div>
+        <div class="u-panel">
+          <div class="u-table-wrap">
+            <table class="u-table">
+              <thead>
+                <tr>
+                  <th>Case ID</th><th>Animal ID</th><th>Village</th>
+                  <th>Triage</th><th>Urgent</th><th>Status</th><th>Reported</th>
+                </tr>
+              </thead>
+              <tbody id="casesBody">
+                <tr><td colspan="7" class="u-empty">Loading cases…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="u-section" id="outbreaks">
+        <div class="u-section-head">
+          <div>
+            <h2>Outbreak monitoring</h2>
+            <p>Alerts and affected village references</p>
+          </div>
+          <span class="u-chip simulated">SIMULATED ALERTS</span>
+        </div>
+        <div class="u-grid two">
+          <div class="u-panel">
+            <div class="u-panel-head"><h3>Alert feed</h3></div>
+            <div class="u-panel-body" id="alertsList">
+              <div class="u-loading">Loading alerts…</div>
+            </div>
+          </div>
+          <div class="u-panel">
+            <div class="u-panel-head"><h3>Village overview</h3></div>
+            <div class="u-panel-body">
+              <div class="u-map-placeholder">
+                <div>
+                  <strong>Geographic map unavailable</strong>
+                  Alert responses currently provide village IDs, not map coordinates.
+                  <br><br>
+                  A real village map can be connected when coordinate data is supplied by the backend.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="u-section" id="payouts">
+        <div class="u-section-head">
+          <div>
+            <h2>Paravet payout approvals</h2>
+            <p>Review family-confirmed visits awaiting Union approval</p>
+          </div>
+        </div>
+        <div class="u-panel">
+          <div class="u-panel-head">
+            <h3>Payout register</h3>
+            <span class="u-chip">₹75 per verified visit (configured amount)</span>
+          </div>
+          <div class="u-panel-body">
+            <div id="payoutList" class="u-payout-list">
+              <div class="u-loading">Loading payouts…</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="u-section" id="roi">
+        <div class="u-section-head">
+          <div>
+            <h2>Programme ROI calculator</h2>
+            <p>Illustrative estimates using the values returned by the ROI endpoint</p>
+          </div>
+          <span class="u-chip simulated">SIMULATED ESTIMATES</span>
+        </div>
+        <div class="u-panel">
+          <div class="u-panel-body">
+            <div class="u-roi-grid">
+              <div>
+                <div class="u-input-grid">
+                  <label>
+                    <span class="u-field-label">Animals covered</span>
+                    <input class="u-field" id="roiAnimals" type="number" min="0" step="1" value="100">
+                  </label>
+                  <label>
+                    <span class="u-field-label">Annual fee per animal (₹)</span>
+                    <input class="u-field" id="roiFee" type="number" min="0" step="1" value="60">
+                  </label>
+                  <label>
+                    <span class="u-field-label">Estimated visits</span>
+                    <input class="u-field" id="roiVisits" type="number" min="0" step="1" value="25">
+                  </label>
+                  <label>
+                    <span class="u-field-label">Payment per visit (₹)</span>
+                    <input class="u-field" id="roiPay" type="number" min="0" step="1" value="75">
+                  </label>
+                  <label>
+                    <span class="u-field-label">Illustrative loss avoided per case (₹)</span>
+                    <input class="u-field" id="roiLoss" type="number" min="0" step="1" value="200">
+                  </label>
+                </div>
+                <p class="u-stat-note" style="margin-top:12px">
+                  Editing these inputs recalculates the estimate in this browser only. It does not change backend records.
+                </p>
+              </div>
+              <div class="u-roi-results">
+                <div class="u-stat-label">Estimated annual programme cost</div>
+                <div class="u-stat-value" id="roiCost">₹—</div>
+                <p>Animal coverage fees + estimated visit payments</p>
+                <div class="u-stat-label">Illustrative potential loss avoided</div>
+                <div class="u-stat-value" id="roiAvoided">₹—</div>
+                <p>Estimated visits × illustrative loss avoided per case</p>
+                <div class="u-stat-label">Illustrative difference</div>
+                <div class="u-stat-value" id="roiDifference">₹—</div>
+                <p>Potential loss avoided minus estimated programme cost. Not a measured return.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="u-section" id="notifications">
+        <div class="u-section-head">
+          <div>
+            <h2>Notification status log</h2>
+            <p>Notifications visible to the currently authenticated Union account</p>
+          </div>
+        </div>
+        <div class="u-panel">
+          <div class="u-table-wrap">
+            <table class="u-table">
+              <thead>
+                <tr><th>Notification</th><th>Case</th><th>Channel</th><th>Status</th><th>Created</th></tr>
+              </thead>
+              <tbody id="notificationsBody">
+                <tr><td colspan="5" class="u-empty">Loading notifications…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="u-section">
+        <div class="u-section-head">
+          <div>
+            <h2>Programme benchmarks</h2>
+            <p>Backend benchmark response — currently placeholder values</p>
+          </div>
+          <span class="u-chip simulated">PLACEHOLDER DATA</span>
+        </div>
+        <div class="u-grid two" id="benchmarkCards">
+          <div class="u-card"><div class="u-loading">Loading benchmarks…</div></div>
+        </div>
+      </section>
+
+      <div class="u-disclaimer">
+        JeevSanket provides guidance and coordination, not a veterinary diagnosis. Simulated and placeholder data is labelled. Payout approval updates a backend record and should only be used with authorized test records.
+      </div>
+      <footer class="u-footer">JeevSanket · Union Command Centre · Prototype interface</footer>
+    </main>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const api = window.JeevSanketAPI;
+      const $ = id => document.getElementById(id);
+
+      let cases = [];
+      let payouts = [];
+      let alerts = [];
+      let notifications = [];
+      let roiData = null;
+
+      const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+
+      const money = value => "₹" + Number(value || 0).toLocaleString("en-IN");
+      const dateText = value => {
+        if (!value) return "—";
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? escapeHTML(value) :
+          date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+      };
+      const statusClass = value => String(value || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      const statusLabel = value => String(value || "unknown").replaceAll("_", " ");
+
+      function showError(message) {
+        const box = $("pageError");
+        box.hidden = false;
+        box.textContent = message;
+      }
+
+      function hideError() {
+        $("pageError").hidden = true;
+        $("pageError").textContent = "";
+      }
+
+      function renderCases() {
+        const level = $("levelFilter").value;
+        const status = $("statusFilter").value;
+
+        const filtered = cases.filter(item =>
+          (level === "all" || String(item.level || "").toLowerCase() === level) &&
+          (status === "all" || String(item.status || "").toLowerCase() === status)
+        );
+
+        $("casesBody").innerHTML = filtered.length ? filtered.map(item => `
+          <tr>
+            <td><strong>${escapeHTML(item.case_id)}</strong></td>
+            <td>${escapeHTML(item.animal_id || "—")}</td>
+            <td>${escapeHTML(item.village_id || "—")}</td>
+            <td><span class="u-status ${statusClass(item.level)}">${escapeHTML(item.level || "—")}</span></td>
+            <td>${item.urgent ? "Yes" : "No"}</td>
+            <td><span class="u-status ${statusClass(item.status)}">${escapeHTML(statusLabel(item.status))}</span></td>
+            <td>${dateText(item.created_at)}</td>
+          </tr>
+        `).join("") : `<tr><td colspan="7" class="u-empty">No cases match these filters.</td></tr>`;
+      }
+
+      function renderAlerts() {
+        $("alertsList").innerHTML = alerts.length ? alerts.map(alert => `
+          <article class="u-alert" style="margin-bottom:11px">
+            <div class="u-alert-top">
+              <span class="u-status amber">Outbreak alert</span>
+              <span class="u-chip simulated">SIMULATED</span>
+            </div>
+            <h3>${escapeHTML(alert.cluster || alert.alert_id || "Alert")}</h3>
+            <p><strong>Alert ID:</strong> ${escapeHTML(alert.alert_id || "—")}</p>
+            <p><strong>Villages:</strong> ${escapeHTML((alert.village_ids || []).join(", ") || "Not supplied")}</p>
+            <p><strong>Related cases:</strong> ${escapeHTML((alert.case_ids || []).join(", ") || "Not supplied")}</p>
+            <p><strong>First case:</strong> ${dateText(alert.first_case_at)}</p>
+            <p><strong>Alert created:</strong> ${dateText(alert.fired_at)}</p>
+          </article>
+        `).join("") : `<div class="u-empty">No alerts were returned by the service.</div>`;
+      }
+
+      function renderPayouts() {
+        $("payoutList").innerHTML = payouts.length ? payouts.map(payout => {
+          const pending = payout.status === "pending_union_approval";
+          return `
+            <article class="u-payout">
+              <div>
+                <strong>${escapeHTML(payout.payout_id || "Payout")}</strong>
+                <small>Case: ${escapeHTML(payout.case_id || "—")} · Paravet: ${escapeHTML(payout.paravet_id || "—")}</small>
+                <small>Created: ${dateText(payout.created_at)}</small>
+                <small>Amount: <strong>${money(payout.amount)}</strong></small>
+              </div>
+              <div class="u-payout-actions">
+                <span class="u-status ${statusClass(payout.status)}">${escapeHTML(statusLabel(payout.status))}</span>
+                ${pending ? `<button class="u-button primary approve-payout" data-payout-id="${escapeHTML(payout.payout_id)}">Approve</button>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("") : `<div class="u-empty">No payout records were returned.</div>`;
+
+        document.querySelectorAll(".approve-payout").forEach(button => {
+          button.addEventListener("click", () => approvePayout(button.dataset.payoutId, button));
+        });
+      }
+
+      function renderNotifications() {
+        $("notificationsBody").innerHTML = notifications.length ? notifications.map(item => `
+          <tr>
+            <td>${escapeHTML(item.message || "—")}</td>
+            <td>${escapeHTML(item.case_id || "—")}</td>
+            <td>${escapeHTML(item.channel || "—")}</td>
+            <td><span class="u-status ${statusClass(item.status)}">${escapeHTML(statusLabel(item.status))}</span></td>
+            <td>${dateText(item.created_at)}</td>
+          </tr>
+        `).join("") : `<tr><td colspan="5" class="u-empty">No notifications are visible to this Union account.</td></tr>`;
+      }
+
+      function renderBenchmarks(data) {
+        const triage = data?.triage || {};
+        const routing = data?.routing || {};
+        const outbreak = data?.outbreak || {};
+
+        $("benchmarkCards").innerHTML = `
+          <article class="u-card">
+            <div class="u-stat-label">Triage benchmark</div>
+            <div class="u-stat-value">${escapeHTML(triage.cases_tested ?? "—")}</div>
+            <div class="u-stat-note">${escapeHTML(triage.label || "No label supplied")} · Placeholder</div>
+          </article>
+          <article class="u-card">
+            <div class="u-stat-label">Routing benchmark</div>
+            <div class="u-stat-value">${escapeHTML(routing.total_km ?? "—")} km</div>
+            <div class="u-stat-note">Baseline: ${escapeHTML(routing.baseline_km ?? "—")} km · Placeholder</div>
+          </article>
+          <article class="u-card">
+            <div class="u-stat-label">Outbreak benchmark</div>
+            <div class="u-stat-value">${outbreak.simulated ? "Simulated" : "—"}</div>
+            <div class="u-stat-note">Reporting delay days: ${escapeHTML((outbreak.reporting_delay_days || []).join(", ") || "Not supplied")}</div>
+          </article>
+        `;
+      }
+
+      function calculateROI() {
+        const animals = Math.max(0, Number($("roiAnimals").value) || 0);
+        const fee = Math.max(0, Number($("roiFee").value) || 0);
+        const visits = Math.max(0, Number($("roiVisits").value) || 0);
+        const pay = Math.max(0, Number($("roiPay").value) || 0);
+        const loss = Math.max(0, Number($("roiLoss").value) || 0);
+
+        const cost = animals * fee + visits * pay;
+        const avoided = visits * loss;
+        $("roiCost").textContent = money(cost);
+        $("roiAvoided").textContent = money(avoided);
+        $("roiDifference").textContent = money(avoided - cost);
+      }
+
+      async function approvePayout(payoutId, button) {
+        const payout = payouts.find(item => item.payout_id === payoutId);
+        if (!payout || payout.status !== "pending_union_approval") return;
+
+        const confirmed = window.confirm(
+          `Approve payout ${payoutId} for ${money(payout.amount)}?\n\nThis changes the payout status in the backend database. Only continue if this is an authorized test record.`
+        );
+        if (!confirmed) return;
+
+        button.disabled = true;
+        button.textContent = "Approving…";
+
+        try {
+          await api.approvePayout(payoutId);
+          window.alert("Payout approval recorded.");
+          await loadDashboard();
+        } catch (error) {
+          window.alert("Payout was not approved: " + (error.message || "Request failed"));
+          button.disabled = false;
+          button.textContent = "Approve";
+        }
+      }
+
+      async function loadDashboard() {
+        hideError();
+        $("refreshButton").disabled = true;
+        $("lastUpdated").textContent = "Refreshing…";
+
+        const results = await Promise.allSettled([
+          api.getUnionCases(),
+          api.getUnionAlerts(),
+          api.getUnionPayouts(),
+          api.getUnionRoi(),
+          api.getNotifications(),
+          api.getUnionBenchmarks()
+        ]);
+
+        const names = ["Cases", "Alerts", "Payouts", "ROI", "Notifications", "Benchmarks"];
+        const failed = [];
+
+        results.forEach((result, index) => {
+          if (result.status === "rejected") failed.push(names[index] + ": " + (result.reason?.message || "unavailable"));
+        });
+
+        if (results[0].status === "fulfilled") cases = results[0].value.items || [];
+        if (results[1].status === "fulfilled") alerts = results[1].value.items || [];
+        if (results[2].status === "fulfilled") payouts = results[2].value.items || [];
+        if (results[3].status === "fulfilled") roiData = results[3].value;
+        if (results[4].status === "fulfilled") notifications = results[4].value.items || [];
+
+        $("statCases").textContent = cases.length;
+        $("statAlerts").textContent = alerts.length;
+        $("statPending").textContent = payouts.filter(p => p.status === "pending_union_approval").length;
+        $("statNotifications").textContent = notifications.length;
+
+        renderCases();
+        renderAlerts();
+        renderPayouts();
+        renderNotifications();
+
+        if (results[5].status === "fulfilled") renderBenchmarks(results[5].value);
+        else $("benchmarkCards").innerHTML = `<div class="u-empty">Benchmark data unavailable.</div>`;
+
+        if (roiData) {
+          $("roiAnimals").value = roiData.animals ?? 0;
+          $("roiFee").value = roiData.annual_fee_per_animal ?? 0;
+          $("roiVisits").value = roiData.estimated_visits ?? 0;
+          $("roiPay").value = roiData.visit_pay ?? 0;
+          $("roiLoss").value = roiData.loss_avoided_per_case ?? 0;
+          calculateROI();
+        }
+
+        if (failed.length) showError("Some dashboard data could not be loaded. " + failed.join(" · "));
+        $("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString("en-IN");
+        $("refreshButton").disabled = false;
+      }
+
+      async function init() {
+        if (!api) {
+          showError("The JeevSanket API toolkit could not be loaded. Please refresh.");
+          return;
+        }
+
+        const allowed = await api.requireRole(["union"]);
+        if (!allowed) return;
+
+        try {
+          const user = await api.getCurrentUser();
+          $("operatorName").textContent = user.name || "Union Operator";
+        } catch {
+          $("operatorName").textContent = "Union Operator";
+        }
+
+        $("refreshButton").addEventListener("click", loadDashboard);
+        $("logoutButton").addEventListener("click", () => api.logout());
+        $("levelFilter").addEventListener("change", renderCases);
+        $("statusFilter").addEventListener("change", renderCases);
+
+        ["roiAnimals", "roiFee", "roiVisits", "roiPay", "roiLoss"].forEach(id => {
+          $(id).addEventListener("input", calculateROI);
+        });
+
+        await loadDashboard();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
