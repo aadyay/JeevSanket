@@ -740,7 +740,13 @@ function setupVoice() {
       try {
         $("submitIntake").disabled = true;
         showMessage("intakeMessage", t("sending"));
-        const result = await api.intake(text, animalId, null, currentLanguage);
+        const languageCode = {
+          English: "en",
+          Hindi: "hi",
+          Kannada: "kn"
+       }[currentLanguage] || "en";
+
+       const result = await api.intake(text, animalId, null, languageCode);
         currentCaseId = result.case_id || result.id;
         if (!currentCaseId) throw new Error("Missing case ID");
 

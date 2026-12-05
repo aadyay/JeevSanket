@@ -77,3 +77,19 @@ def test_unknown_text_is_low_confidence():
     assert result["symptoms"] == []
     assert result["modifiers"] == []
     assert result["confidence"] == 0.35
+def test_natural_variations_of_not_eating():
+    cases = [
+        "my cow has not eaten since yesterday",
+        "my cow hasn't eaten since yesterday",
+        "cow had not eaten today",
+        "cow did not eat yesterday",
+        "cow didn't eat today",
+        "cow has not been eating",
+        "cow is refusing to eat",
+        "cow is not taking food",
+    ]
+
+    for text in cases:
+        result = extract_symptoms(text, "en")
+        assert result["symptoms"] == ["not_eating"], text
+        assert result["confidence"] == 0.85, text

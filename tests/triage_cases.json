@@ -198,6 +198,15 @@
     "expected_urgent": true
   },
   {
+    "name": "nothing_recognised_low_confidence_stays_amber",
+    "symptoms": [],
+    "modifiers": [],
+    "confidence": 0.35,
+    "days_unwell": 0,
+    "expected_level": "amber",
+    "expected_urgent": true
+  },
+  {
     "name": "unknown_symptom_code",
     "symptoms": ["unknown_symptom"],
     "modifiers": [],

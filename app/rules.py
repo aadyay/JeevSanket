@@ -112,7 +112,7 @@ def triage(symptoms, modifiers, confidence, days_unwell=1):
             reasons.append("The condition is reported as getting worse.")
 
     # Low confidence -> move up one level.
-    if confidence < 0.6:
+    if confidence < 0.6 and (red_symptoms or amber_symptoms or green_symptoms):
         old_level = level
         level = _up_one_level(level)
         if level != old_level:
