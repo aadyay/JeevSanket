@@ -1,0 +1,172 @@
+{
+  "audit": "K11 language evidence audit",
+  "inter_annotator": {
+    "source": "results/kcc_adjudicated_sample.csv",
+    "normalization_mapping": {
+      "English": "English",
+      "Hindi (Devanagari)": "Hindi (Devanagari)",
+      "Hindi (Devanagari represented as HTML numeric entities)": "Hindi (Devanagari)",
+      "Romanized Hindi": "Romanized Hindi",
+      "Hindi (Romanized)": "Romanized Hindi",
+      "Hindi (Romanized; mixed with English)": "Mixed Hindi-English"
+    },
+    "raw_label_agreement": {
+      "records": 50,
+      "agreements": 37,
+      "disagreements": 13,
+      "agreement_rate": 0.74,
+      "expected_agreement": 0.5476,
+      "cohens_kappa": 0.4253,
+      "annotator_1_counts": {
+        "English": 37,
+        "Romanized Hindi": 12,
+        "Hindi (Devanagari)": 1
+      },
+      "annotator_2_counts": {
+        "English": 37,
+        "Hindi (Romanized)": 10,
+        "Hindi (Romanized; mixed with English)": 2,
+        "Hindi (Devanagari represented as HTML numeric entities)": 1
+      },
+      "pair_counts": {
+        "English | English": 37,
+        "Hindi (Devanagari) | Hindi (Devanagari represented as HTML numeric entities)": 1,
+        "Romanized Hindi | Hindi (Romanized)": 10,
+        "Romanized Hindi | Hindi (Romanized; mixed with English)": 2
+      }
+    },
+    "normalized_label_agreement": {
+      "records": 50,
+      "agreements": 48,
+      "disagreements": 2,
+      "agreement_rate": 0.96,
+      "expected_agreement": 0.596,
+      "cohens_kappa": 0.901,
+      "annotator_1_counts": {
+        "English": 37,
+        "Romanized Hindi": 12,
+        "Hindi (Devanagari)": 1
+      },
+      "annotator_2_counts": {
+        "English": 37,
+        "Romanized Hindi": 10,
+        "Mixed Hindi-English": 2,
+        "Hindi (Devanagari)": 1
+      },
+      "pair_counts": {
+        "English | English": 37,
+        "Hindi (Devanagari) | Hindi (Devanagari)": 1,
+        "Romanized Hindi | Mixed Hindi-English": 2,
+        "Romanized Hindi | Romanized Hindi": 10
+      }
+    },
+    "note": "Original annotation fields are read-only. Normalization is applied only during this calculation."
+  },
+  "language_review_56": {
+    "source": "results/kcc_language_review_56.csv",
+    "records": 56,
+    "original_label_counts": {
+      "Romanized Hindi": 56
+    },
+    "proposed_label_counts": {
+      "Romanized Hindi": 44,
+      "Mixed Hindi-English": 11,
+      "English": 1
+    },
+    "duplicate_record_ids": 0,
+    "missing_proposed_labels": 0,
+    "missing_review_notes": 0,
+    "method_note": "These are manually reviewed proposed labels, not the output of an automated language detector or an independent native-speaker validation study."
+  },
+  "karnataka_2023_csv": {
+    "source": "data/raw/kcc/kcc_karnataka_2023.csv",
+    "records": 85120,
+    "Kannada_script_queries": 0,
+    "Kannada_script_answers": 47681,
+    "Kannada_script_in_either_field": 47681,
+    "Kannada_answer_category_counts": {
+      "Flowers": 344,
+      "Others": 27291,
+      "Millets": 7424,
+      "Condiments and Spices": 369,
+      "Pulses": 3014,
+      "Plantation Crops": 639,
+      "Fiber Crops": 2351,
+      "Inland": 246,
+      "Vegetables": 1800,
+      "Sugar and Starch Crops": 792,
+      "Oilseeds": 1429,
+      "Cereals": 933,
+      "Fruits": 529,
+      "Medicinal and Aromatic Plants": 118,
+      "Drug and Narcotics": 104,
+      "Avian": 269,
+      "Animal": 8,
+      "Fodder Crops": 11,
+      "Green Manure": 7,
+      "Beekeeping": 2,
+      "Marine": 1
+    },
+    "animal_avian_answer_breakdown": {
+      "Animal": {
+        "Kannada_script_answers": 8,
+        "Kannada_script_queries_within_these_records": 0,
+        "districts_represented": 7,
+        "years": [
+          "2023"
+        ]
+      },
+      "Avian": {
+        "Kannada_script_answers": 269,
+        "Kannada_script_queries_within_these_records": 0,
+        "districts_represented": 26,
+        "years": [
+          "2023"
+        ]
+      }
+    },
+    "interpretation": "Kannada-script answers do not establish that the original farmer queries were authored in Kannada."
+  },
+  "kcc_pairs_animal_avian": {
+    "source": "data/raw/kcc/kcc_pairs_dev.jsonl",
+    "total_source_records": 41736,
+    "animal_avian_records": 552,
+    "category_counts": {
+      "Animal": 534,
+      "Avian": 18
+    },
+    "query_language_counts": {
+      "en": 551,
+      "hinglish": 1
+    },
+    "answer_language_counts": {
+      "hi": 185,
+      "en": 341,
+      "gu": 6,
+      "mr": 10,
+      "": 8,
+      "pa": 2
+    },
+    "state_counts": {
+      "BIHAR": 247,
+      "RAJASTHAN": 51,
+      "ODISHA": 128,
+      "GUJARAT": 33,
+      "MAHARASHTRA": 62,
+      "KARNATAKA": 6,
+      "HARYANA": 17,
+      "PUNJAB": 8
+    },
+    "Kannada_script_queries": 0,
+    "Kannada_script_answers": 0,
+    "Karnataka_records": 6,
+    "Karnataka_records_with_Kannada_script_queries": 0
+  },
+  "limitations": [
+    "Language normalization is a documented analytical mapping, not a modification of original annotations.",
+    "The 50-record inter-annotator sample is small.",
+    "The 56-record language review is manually curated.",
+    "No verified original Kannada livestock-health query set was identified in the inspected sources.",
+    "This audit does not establish Hindi or Kannada extractor performance."
+  ]
+}
