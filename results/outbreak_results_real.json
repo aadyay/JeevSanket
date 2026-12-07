@@ -1,13 +1,13 @@
 {
   "status": "synthetic_evaluation_with_real_context",
-  "generated_at": "2026-12-05T06:29:34.085995+00:00",
+  "generated_at": "2026-12-04T13:23:19.203921+00:00",
   "rule": {
     "version": "k5-v1",
     "window_days": 7,
     "minimum_case_reports": 2
   },
   "input_context": {
-    "village_file": "data\\provisional\\mandya_villages_top40_PROVISIONAL.csv",
+    "village_file": "data/provisional/mandya_villages_top40_PROVISIONAL.csv",
     "village_count": 40,
     "unique_village_ids": 40,
     "population_subset": {
@@ -17,7 +17,7 @@
       "status": "provisional_top_40_subset_not_district_total",
       "census_year": "2019"
     },
-    "disease_evidence_file": "data\\clean\\disease_params.csv",
+    "disease_evidence_file": "data/clean/disease_params.csv",
     "disease_records": 4,
     "diseases": [
       "Foot and Mouth Disease",
@@ -39,14 +39,15 @@
     "Five episodes have an 8-day gap to test the detector window boundary.",
     "Each case in an episode receives the same reporting delay.",
     "Twenty distinct provisional village IDs are used for outbreak scenarios.",
-    "Ten additional village IDs are used for constructed background report pairs.",
-    "Background pairs are deliberately clustered stress cases, not observed non-outbreak cases or an estimate of real false alerts.",
+    "Ten additional village IDs are used for constructed non-outbreak report pairs.",
+    "Background pairs are deliberately clustered stress cases, not an estimate of real background reporting.",
     "The provisional cattle and buffalo population is contextual metadata only; it does not determine synthetic case counts."
   ],
   "metric_definitions": {
     "detection_rate": "Detected synthetic outbreak episodes divided by all 20 episodes.",
     "median_detection_latency_days": "Median time from first synthetic case onset to detector alert among detected episodes.",
-    "median_days_earlier_vs_14_day_baseline": "14-day scenario median latency minus the current scenario median latency."
+    "median_days_earlier_vs_14_day_baseline": "14-day scenario median latency minus the current scenario median latency.",
+    "constructed_alerts_per_simulated_month": "Unique detector alerts from constructed non-outbreak report pairs divided by the one-month synthetic test period."
   },
   "results_by_reporting_delay_days": {
     "3": {
@@ -501,8 +502,10 @@
     }
   },
   "constructed_background_stress_test": {
-    "constructed_background_report_pairs": 10,
-    "alerts_from_constructed_background_pairs": 10
+    "synthetic_non_outbreak_clusters": 10,
+    "alerts_from_constructed_non_outbreak_pairs": 10,
+    "simulated_months": 1,
+    "constructed_alerts_per_simulated_month": 10.0
   },
   "limitations": [
     "This is a synthetic software-rule evaluation, not a field validation.",

@@ -74,15 +74,13 @@ delay to both reports does not change the gap between reports. The five
 
 ### Constructed background stress test
 
-- Constructed background report pairs: 10.
+- Constructed non-outbreak report pairs: 10.
 - Alerts generated from those pairs: 10.
+- Synthetic test period: 1 month.
+- Constructed alerts per simulated month: 10.
 
-All ten pairs deliberately satisfy the detector's clustering rule.
-They are constructed stress cases, not observed non-outbreak cases.
-This result is not a measured false-alert rate and cannot estimate
-real-world background reporting or false positives.
+This is a software stress-test result only, not a measured false-alert rate.
 
-This is a software stress-test result only.
 ## 6. Reproducibility
 
 The evaluation script is:
@@ -93,15 +91,18 @@ Example command:
 
 ```bash
 PYTHONPATH=. python scripts/evaluate_outbreak_real.py \
-  --villages data/provisional/mandya_villages_top40_PROVISIONAL.csv
+  --villages data/provisional/mandya_villages_top40_PROVISIONAL.csv \
+  --output /tmp/outbreak_results_k12_recheck.json
 ```
 
 The disease evidence file defaults to `data/clean/disease_params.csv`.
 The output defaults to `results/outbreak_results_real.json`.
 
-The village CSV must be supplied explicitly. The provisional source file
-used for the current run was held at `/tmp/mandya_villages_provisional.csv`;
-that temporary path is not portable to another machine.
+The village CSV must be supplied explicitly. The reproduced evaluation
+used the repository-relative provisional file
+`data/provisional/mandya_villages_top40_PROVISIONAL.csv`. The output was
+written to `/tmp/outbreak_results_k12_recheck.json` to avoid overwriting
+the existing result artifact.
 
 ## 7. Limitations and dependencies
 
