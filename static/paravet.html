@@ -832,11 +832,47 @@
               <strong>Farmer's report</strong><br>
               ${heardText}
             </div>
+            <div class="case-photo-preview"
+                 data-photo-case="${id}"></div>
 
             ${actions}
           </article>`;
       }
+      async function loadCasePhotos(caseIds = null) {
+    const containers = document.querySelectorAll(
+        ".case-photo-preview"
+    );
 
+    for (const container of containers) {
+        const caseId = container.dataset.photoCase;
+
+        if (caseIds && !caseIds.includes(caseId)) continue;
+
+        try {
+            const imageUrl = await api.getCasePhoto(caseId);
+
+            if (!imageUrl) {
+                container.innerHTML = "";
+                continue;
+            }
+
+            container.innerHTML = "";
+
+            const image = document.createElement("img");
+            image.src = imageUrl;
+            image.alt = "Uploaded animal case photo";
+            image.style.maxWidth = "100%";
+            image.style.maxHeight = "220px";
+            image.style.objectFit = "contain";
+            image.style.marginTop = "10px";
+            image.style.borderRadius = "8px";
+
+            container.appendChild(image);
+        } catch (error) {
+            console.error("Photo loading failed:", caseId, error);
+        }
+    }
+}
       function renderCases() {
         $("openCount").textContent = openCases.length;
         $("activeCount").textContent = activeCases.length;
@@ -862,6 +898,7 @@
           </div>`;
 
         renderRoute();
+        loadCasePhotos();
       }
 
       function validCoordinateForRoute(value) {
@@ -1025,6 +1062,7 @@
 
         try {
           await api.uploadPhoto(caseId, file);
+          await loadCasePhotos([caseId]);
 
           showMessage("Photo uploaded successfully.", "success");
         } catch (error) {

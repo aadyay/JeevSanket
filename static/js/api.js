@@ -312,6 +312,27 @@ async function uploadPhoto(caseId, file) {
     });
 }
 
+async function getCasePhoto(caseId) {
+    const token = getToken();
+
+    const response = await fetch(
+        `${API_BASE_URL}/cases/${encodeURIComponent(caseId)}/photo`,
+        {
+            headers: token
+                ? { Authorization: `Bearer ${token}` }
+                : {},
+        }
+    );
+
+    if (response.status === 404) return null;
+
+    if (!response.ok) {
+        throw new Error("Could not load case photo.");
+    }
+
+    return URL.createObjectURL(await response.blob());
+}
+
 // -------------------------
 // Reminder endpoints
 // -------------------------
@@ -418,6 +439,7 @@ window.JeevSanketAPI = {
 
     // Photos
     uploadPhoto,
+    getCasePhoto,
 
     // Union
     getUnionCases,

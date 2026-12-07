@@ -3,9 +3,10 @@ from io import BytesIO
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as RLImage
 from reportlab.lib.units import mm
 from pathlib import Path
+from PIL import Image as PILImage
 from . import db
 DISCLAIMER=("This is a health record, not a claim. A vet's certificate, a post-mortem if required, "
             "and the physical ear tag are still needed. Check your insurer's policy wording for deadlines.")
@@ -30,8 +31,25 @@ def build_claim_pdf(animal_id: str) -> bytes:
     for e in events:
         p=e.get('photo_path')
         if p and Path(p).is_file():
-            try: story.append(Image(p,width=38*mm,height=28*mm,kind='proportional')); photo_count+=1
-            except Exception: pass
+            try:
+                image_data = Path(p).read_bytes()
+
+                # Validate the image before ReportLab attempts to render it.
+                with PILImage.open(BytesIO(image_data)) as uploaded_image:
+                    uploaded_image.verify()
+
+                story.append(
+                    RLImage(
+                        BytesIO(image_data),
+                        width=38*mm,
+                        height=28*mm,
+                        kind='proportional'
+                    )
+                )
+                photo_count += 1
+            except Exception:
+                # Skip old or corrupted attachments without breaking the PDF.
+                continue
     if photo_count==0: story.append(Paragraph('No photo attachments recorded.',styles['BodyText']))
     story += [Spacer(1,10),Paragraph('Open reminders',styles['Heading2'])]
     rr=[['Kind','Due (UTC)','Status']]+[[r['kind'],r['due_at'],r['status']] for r in reminders]

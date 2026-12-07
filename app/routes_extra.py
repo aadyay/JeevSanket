@@ -1,5 +1,5 @@
 """Kavya-owned photo/reminder/demo routes."""
-
+from fastapi.responses import FileResponse
 from pathlib import Path
 from datetime import datetime, timedelta
 import uuid
@@ -76,7 +76,44 @@ async def photo(
         'event_id': event['event_id'],
     }
 
+@router.get('/cases/{case_id}/photo')
+def get_case_photo(case_id: str, user=Depends(current_user)):
+    case = db.get_case(case_id)
 
+    if not case:
+        raise HTTPException(404, 'Case not found')
+
+    can_access_case(user, case)
+
+    events = db.list_events(case['animal_id'])
+
+    photos = [
+        event for event in events
+        if event.get('case_id') == case_id
+        and event.get('type') == 'photo'
+        and event.get('photo_path')
+    ]
+
+    if not photos:
+        raise HTTPException(404, 'No photo uploaded for this case')
+
+    upload_root = UPLOAD_DIR.resolve()
+    photo_path = Path(photos[-1]['photo_path']).resolve()
+
+    if not photo_path.is_relative_to(upload_root):
+        raise HTTPException(403, 'Invalid photo location')
+
+    if not photo_path.is_file():
+        raise HTTPException(404, 'Photo file not found')
+
+    media_type = {
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.png': 'image/png',
+        '.webp': 'image/webp',
+    }.get(photo_path.suffix.lower(), 'application/octet-stream')
+
+    return FileResponse(photo_path, media_type=media_type)
 @router.get('/me/reminders')
 def reminders(user=Depends(current_user)):
     return {'items': db.list_reminders(user['user_id'])}
