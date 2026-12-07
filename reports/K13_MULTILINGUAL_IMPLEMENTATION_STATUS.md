@@ -2,17 +2,17 @@
 
 ## 1. Scope
 
-This work addresses the multilingual symptom-extraction request for JeevSanket.
+This work extends JeevSanket's existing symptom extraction with limited Hindi phrase recognition and prepares provisional Kannada phrase candidates.
 
-The objective is to recognize supported symptom phrases and map them to the existing symptom IDs without changing the backend response contract or triage rules.
+The implementation prioritises safe triage behaviour, preservation of existing symptom IDs, and the existing API response contract.
 
-This is a partial implementation. It does not establish general Hindi or Kannada language support.
+This is a partial implementation. It does not establish comprehensive Hindi or Kannada support, clinical validity, or validated speech recognition.
 
 ## 2. Implemented changes
 
 ### 2.1 Romanized Hindi and Hinglish phrase mappings
 
-Added a small, evidence-backed phrase dictionary in `app/extract.py`.
+The extractor retains a small, evidence-backed Romanized Hindi/Hinglish dictionary.
 
 | Input phrase | Existing symptom ID |
 |---|---|
@@ -20,88 +20,205 @@ Added a small, evidence-backed phrase dictionary in `app/extract.py`.
 | `doodh nahi de rahi` | `milk_drop_or_blood` |
 | `low milking problem` | `milk_drop_or_blood` |
 
-The mappings are based on reviewed KCC examples. They are not a comprehensive vocabulary or an independently validated language benchmark.
+These mappings are based on reviewed KCC examples. They are not a comprehensive vocabulary or an independently validated language benchmark.
 
-The extractor accepts `hi` and locale variants such as `hi-IN`. English phrase matching is retained for mixed Hindi-English input.
+### 2.2 Devanagari Hindi phrase mappings
 
-### 2.2 Confidence handling
+Added provisional Devanagari Hindi phrase candidates covering all 16 symptom IDs already supported by the extractor:
 
-- Recognized Hindi-locale symptom input receives confidence `0.70`.
-- Recognized English symptom input retains confidence `0.85`.
-- Modifier-only input retains confidence `0.70`.
-- Unrecognized input receives confidence `0.35`.
-- Unsupported language codes remain capped at confidence `0.35`.
+- `cannot_stand`
+- `trouble_breathing`
+- `heavy_bleeding`
+- `bloated_belly`
+- `calving_stuck`
+- `staggering_or_poison`
+- `high_fever`
+- `not_eating`
+- `milk_drop_or_blood`
+- `hot_swollen_udder`
+- `watery_diarrhoea`
+- `mouth_foot_sores`
+- `discharge_after_calving`
+- `mild_limp`
+- `dull_but_eating`
+- `mild_cough`
 
-These values are implementation heuristics, not calibrated probabilities or measured accuracy scores.
+For `hi` input, the extractor combines English, Romanized Hindi, and Devanagari phrase matching.
 
-### 2.3 Negation handling
+The new Devanagari candidates have mechanical regression-test coverage but still require review by a fluent Hindi speaker. They must not be treated as independently validated translations or comprehensive Hindi vocabulary.
 
-Updated `_contains_phrase()` so a negated occurrence does not prevent the matcher from checking later occurrences of the same phrase.
+### 2.3 Hindi modifier phrases
 
-Added a regression test for:
+Added provisional Devanagari phrases for four existing modifiers:
+
+- `recently_calved`
+- `pregnant`
+- `young_calf`
+- `getting_worse`
+
+These are combined with existing English modifier handling for Hindi input. They are mechanically tested but still require fluent-speaker review.
+
+No duration extraction was added.
+
+### 2.4 Negation handling
+
+The phrase matcher includes simple negation-context handling in English and Hindi. It checks nearby words and contrast boundaries to reduce incorrect negation across clauses.
+
+Regression coverage includes examples such as:
 
 `cow has no cough, but the calf is coughing`
 
-The expected result is `mild_cough`.
+Internal symptom phrases such as `doodh nahi de rahi` and `not eating` must remain recognizable rather than being incorrectly suppressed.
 
-Existing English negation tests and the Hindi reduced-milk phrase test also pass.
+This is a limited context-based implementation, not comprehensive natural-language negation understanding.
 
-The negation implementation remains a simple three-word context check. It is not a complete natural-language negation system. Hindi negation is not generally implemented; the phrase `doodh nahi de rahi` is an explicit symptom phrase and must not be suppressed.
+### 2.5 Confidence handling and triage safety
 
-### 2.4 Triage integration
+Extraction confidence and clinical urgency are now treated separately.
 
-Added `tests/test_multilingual_triage.py` to verify that recognized Hindi phrases map to existing symptom IDs and pass through the existing triage engine.
+Previously, the triage engine promoted a case by one level whenever extraction confidence was below `0.6`. This could incorrectly turn an ordinary AMBER case into RED based only on extraction uncertainty.
 
-- `watery_diarrhoea` maps to the existing amber category.
-- `milk_drop_or_blood` maps to the existing amber category.
-- Unrecognized Hindi text retains the existing low-confidence fallback.
+That confidence-based escalation has been removed.
 
-The triage implementation and `k1-v1` rule version were not changed.
+Current behaviour:
 
-Note: the unrecognized-input test returns red because the existing triage rules escalate low-confidence cases. This does not mean a red-flag symptom was recognized.
+- Low extraction confidence alone does not promote an ordinary AMBER case to RED.
+- Low extraction confidence alone does not promote a GREEN case to AMBER.
+- Unrecognised input retains the existing AMBER human-review fallback.
+- Explicitly recognised RED-flag symptoms continue to follow the existing RED escalation rules.
+- Existing clinical modifier, duration, and worsening rules remain in place.
+
+The `confidence` argument remains in the triage function for compatibility. The triage response structure and `k1-v1` rule version remain unchanged.
+
+Confidence values remain implementation heuristics, not calibrated probabilities or measured accuracy scores. Current extraction values include:
+
+- Recognized Hindi-locale symptom input: `0.70`
+- Recognized English symptom input: `0.85`
+- Modifier-only input: `0.70`
+- Unrecognized input: `0.35`
+- Unsupported language codes: capped at `0.35`
+
+The confidence-policy change intentionally corrects the unsafe escalation behaviour. Existing symptom classification and explicit clinical escalation rules are covered by regression tests.
+
+### 2.6 Provisional Kannada dictionaries — inactive
+
+Added two separate provisional dictionaries in `app/extract.py`:
+
+- `KANNADA_KEYWORDS`: candidate phrases for all 16 existing symptom IDs.
+- `KANNADA_MODIFIERS`: candidate phrases for all four existing modifiers.
+
+These dictionaries are isolated from the live extraction pathway.
+
+Specifically:
+
+- Kannada dictionaries are not connected to `extract_symptoms()`.
+- `SUPPORTED_LANGUAGES` remains `{"en", "hi"}`.
+- No Kannada-specific extraction branch is active.
+- No Kannada confidence policy has been activated.
+- No Kannada phrase can currently trigger live triage through these dictionaries.
+
+The provisional phrase-matching tests verify dictionary coverage and intended ID matching. They do not verify linguistic correctness or clinical meaning.
+
+Unrecognised Kannada input remains subject to the unsupported-language fallback and reaches AMBER human review.
+
+Kannada must remain disabled in live triage until native-speaker review, validation data, and an agreed confidence policy are available.
 
 ## 3. Test results
 
-Full test command:
+### Provisional Kannada dictionary tests
+
+Command:
+
+`python -m pytest tests/test_provisional_kannada.py -q`
+
+Latest result:
+
+- 6 passed
+
+These tests cover all 16 symptom IDs, all four modifier IDs, phrase-to-ID dictionary matching, Kannada remaining disabled, and no accidental extraction from unrecognised Kannada input.
+
+### Multilingual triage integration tests
+
+Command:
+
+`python -m pytest tests/test_multilingual_triage.py -q`
+
+Latest result:
+
+- 4 passed
+
+Coverage includes Hindi symptom-to-triage integration and the AMBER human-review fallback for unrecognised Hindi and Kannada input.
+
+### Full project test suite
+
+Command:
 
 `python -m pytest -q`
 
 Latest result:
 
-- 46 tests passed
-- 4 deprecation warnings
-- 0 test failures
+- 66 passed
+- 4 warnings
+- 0 failures
 
-The tests establish implementation and regression behaviour for the tested examples. They do not establish real-world language accuracy, clinical validity, or speech-recognition performance.
+The warnings are dependency/framework deprecation warnings.
+
+### Triage evaluation
+
+Command:
+
+`python tests/run_triage_eval.py`
+
+Latest result:
+
+- 30 passed
+- 0 failed
+
+Coverage includes explicit RED symptoms, AMBER and GREEN cases, modifiers, worsening, low-confidence cases, unrecognised input, and RED precedence.
+
+These tests establish implementation and regression behaviour for the tested examples. They do not establish real-world language accuracy, clinical validity, or speech-recognition performance.
 
 ## 4. Language coverage and limitations
 
 ### English
 
-Existing English phrase matching is retained. The negation matcher has one additional regression fix.
+Existing English symptom mappings remain in place. The negation matcher has additional context handling and regression coverage.
+
+The low-confidence escalation policy was corrected so extraction uncertainty alone does not increase clinical urgency. Explicit RED symptoms and existing clinical escalation rules remain covered by regression tests.
 
 ### Hindi
 
-Current coverage is limited to the three Romanized Hindi/Hinglish phrase mappings listed above.
+Current implementation includes:
 
-Not implemented or validated:
+- Limited evidence-backed Romanized Hindi/Hinglish mappings.
+- Provisional Devanagari phrase candidates for all 16 existing symptom IDs.
+- Four provisional Devanagari modifier mappings.
+- Simple English/Hindi negation-context handling.
+- Existing Hindi triage integration.
 
-- General Hindi vocabulary coverage
-- Devanagari Hindi symptom extraction
-- General Hindi negation handling
-- Hindi modifier phrase recognition
-- Hindi duration extraction
-- Independent native-speaker validation
+Still pending:
 
-The current `hi` language handling must not be interpreted as comprehensive Hindi support.
+- Fluent-speaker review of the new Devanagari phrases and modifiers.
+- Comprehensive Hindi vocabulary and negation coverage.
+- Hindi duration extraction.
+- A representative, independently annotated Hindi livestock-health benchmark.
+- Measured real-world Hindi extraction accuracy.
+
+The current `hi` handling must not be interpreted as comprehensive or independently validated Hindi support.
 
 ### Kannada
 
-Kannada phrase recognition has not been enabled.
+Provisional symptom and modifier dictionaries have been prepared for extraction-only evaluation.
 
-The inspected KCC evidence did not provide a verified Kannada livestock-health query benchmark. No Kannada-speaking reviewer is currently available to validate candidate symptom phrases.
+Kannada remains disabled:
 
-Unreviewed Kannada translations should not be activated as production symptom mappings. Kannada remains unsupported and subject to the existing low-confidence fallback.
+- `kn` is not in `SUPPORTED_LANGUAGES`.
+- The provisional dictionaries are not connected to live extraction.
+- No Kannada triage activation has occurred.
+
+The inspected KCC evidence did not provide a verified Kannada livestock-health query benchmark. No Kannada-speaking reviewer is currently available to validate the candidate phrases.
+
+Native-speaker review is pending. The mappings must remain provisional until their wording, symptom meaning, modifiers, and negation behaviour have been reviewed.
 
 ## 5. Duration, worsening symptoms, and speech validation
 
@@ -109,51 +226,77 @@ Unreviewed Kannada translations should not be activated as production symptom ma
 
 Duration extraction has not been implemented.
 
-The existing intake/confirmation flow and data model require coordination before duration can be reliably carried through to triage. The current confirmation route uses a hardcoded `days_unwell=1`.
+The existing intake/confirmation flow and data model require coordination before duration can reliably be carried through to triage. The current confirmation route uses a hardcoded `days_unwell=1`.
 
-This should be addressed with the backend owner rather than silently changing the response or persistence contract.
+This should be addressed with the backend owner rather than by silently changing the response or persistence contract.
 
 ### Worsening symptoms
 
-The existing English `getting_worse` modifier phrases remain unchanged.
+The existing English `getting_worse` modifier remains supported.
 
-Hindi and Kannada worsening-symptom phrases have not been added or validated.
+A provisional Devanagari Hindi `getting_worse` modifier has been added and mechanically tested. It still requires fluent-speaker review.
+
+A provisional Kannada `getting_worse` candidate is present in the inactive Kannada modifier dictionary. It has not been enabled or validated.
 
 ### Speech and noisy-input validation
 
-No actual noisy-speech validation results are available for this implementation.
+No actual microphone or noisy-speech validation results are available for this implementation.
 
 The browser-based speech-check page is a test aid, not evidence of completed validation. No exported result dataset has been reviewed. Server-side speech functions remain unimplemented.
 
-A native-speaker review and a documented speech test set are required before claiming Kannada speech support or validated noisy-speech performance.
+A native-speaker review and a documented speech test set are required before claiming validated Hindi/Kannada speech support or noisy-speech performance.
 
-## 6. Files changed
+## 6. Files changed and implementation boundaries
+
+Current implementation and test changes include:
 
 - `app/extract.py`
+- `app/rules.py`
 - `tests/test_extract.py`
+- `tests/test_provisional_kannada.py`
 - `tests/test_multilingual_triage.py`
+- `tests/triage_cases.json`
+- `reports/K13_MULTILINGUAL_IMPLEMENTATION_STATUS.md`
 
 No changes were made to:
 
-- `app/rules.py`
 - API request or response models
 - Database schema
 - Backend route ownership or confirmation flow
 
+The triage function signature and response structure remain unchanged. The `k1-v1` rule version remains unchanged.
+
+The Kannada dictionaries are present in the extractor file but remain isolated and inactive.
+
 ## 7. Pending work and coordination
 
-1. Obtain native-speaker review for Hindi phrase coverage and any proposed Kannada phrases.
-2. Build a representative Hindi and Kannada test set with expected symptom IDs.
-3. Add duration extraction only after agreeing on the API and persistence contract with the backend owner.
-4. Validate Hindi/Kannada worsening modifiers before adding mappings.
-5. Run and document actual speech-recognition tests, including noisy conditions, where suitable speakers and devices are available.
-6. Reassess confidence values using a labelled evaluation set rather than treating the current heuristics as accuracy estimates.
-7. Keep farmer confirmation and human review for uncertain inputs.
+1. Obtain fluent Hindi-speaker review of the provisional Devanagari symptom phrases and modifiers.
+2. Obtain a Kannada-speaking reviewer before activating or treating Kannada candidates as validated mappings.
+3. Build representative Hindi and Kannada livestock-health test sets with independently reviewed expected symptom IDs.
+4. Keep Kannada disabled in live triage until phrase mappings and the confidence policy receive appropriate review.
+5. Add duration extraction only after agreeing on the API and persistence contract with the backend owner.
+6. Validate worsening modifiers before treating new language mappings as reliable.
+7. Run and document actual microphone and noisy-speech tests when suitable speakers and devices are available.
+8. Reassess confidence values using a labelled evaluation set rather than treating current heuristics as accuracy estimates.
+9. Preserve farmer confirmation and human review for uncertain or unrecognised inputs.
 
 ## 8. Overall status
 
-This is a limited, tested Romanized Hindi/Hinglish extraction update with an English negation regression fix.
+The implementation extends the existing English extractor with limited Romanized Hindi/Hinglish mappings, provisional Devanagari Hindi symptom and modifier candidates, and simple English/Hindi negation-context handling.
 
-It preserves existing symptom IDs, triage rules, and backend contracts.
+The confidence-based triage escalation has been removed so extraction uncertainty alone does not increase clinical urgency. Explicit RED symptom escalation and existing clinical modifier rules remain covered by regression tests.
 
-It is not a complete Hindi/Kannada implementation and should not be presented as validated multilingual or speech support.
+Provisional Kannada dictionaries cover all 16 symptom IDs and four modifier IDs, with extraction-only dictionary tests. Kannada remains unsupported and inactive in live extraction and triage.
+
+Latest verification:
+
+- Full project suite: 66 passed.
+- Triage evaluation: 30/30 passed.
+- Provisional Kannada dictionary tests: 6 passed.
+- Multilingual triage integration tests: 4 passed.
+
+Hindi Devanagari candidates still require fluent-speaker review. Kannada candidates require native-speaker review, and no verified Kannada livestock-health benchmark or real microphone/noisy-speech validation is available.
+
+The API response contract, triage response structure, and `k1-v1` rule version have been preserved.
+
+This is a limited multilingual extraction update, not complete or independently validated multilingual support. No claim of validated Kannada support, clinical accuracy, or speech/noisy-audio performance should be made.

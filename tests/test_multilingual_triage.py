@@ -51,6 +51,25 @@ def test_unrecognized_hindi_text_keeps_human_review_fallback():
 
     assert extracted["symptoms"] == []
     assert extracted["confidence"] == 0.35
-    assert result["level"] == "red"
+    assert result["level"] == "amber"
+    assert result["urgent"] is True
+    assert result["rule_version"] == "k1-v1"
+
+
+def test_unrecognized_kannada_text_keeps_amber_human_review_fallback():
+    extracted = extract_symptoms(
+        "ಅಪರಿಚಿತ ಪಠ್ಯ",
+        "kn",
+    )
+    result = triage(
+        extracted["symptoms"],
+        extracted["modifiers"],
+        extracted["confidence"],
+    )
+
+    assert extracted["symptoms"] == []
+    assert extracted["modifiers"] == []
+    assert extracted["confidence"] <= 0.35
+    assert result["level"] == "amber"
     assert result["urgent"] is True
     assert result["rule_version"] == "k1-v1"

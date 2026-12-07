@@ -111,12 +111,9 @@ def triage(symptoms, modifiers, confidence, days_unwell=1):
         if level != old_level:
             reasons.append("The condition is reported as getting worse.")
 
-    # Low confidence -> move up one level.
-    if confidence < 0.6:
-        old_level = level
-        level = _up_one_level(level)
-        if level != old_level:
-            reasons.append("The reported symptoms were uncertain; confirm with the farmer.")
+    # Extraction confidence is not clinical urgency.
+    # Unrecognised inputs are handled by the existing human-review fallback;
+    # confidence alone must never change the triage level.
 
     # Amber and red cases are urgent.
     if level in {"amber", "red"}:

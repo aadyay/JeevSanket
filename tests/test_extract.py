@@ -196,6 +196,7 @@ def test_negated_first_mention_does_not_hide_later_positive_mention():
     assert result["symptoms"] == ["mild_cough"]
     assert result["confidence"] == 0.85
 
+
 def test_negation_does_not_cross_but_clause():
     result = extract_symptoms(
         "cow has no fever but cough",
@@ -205,6 +206,7 @@ def test_negation_does_not_cross_but_clause():
     assert result["symptoms"] == ["mild_cough"]
     assert result["confidence"] == 0.85
 
+
 def test_high_fever_alternative_wording():
     result = extract_symptoms(
         "cow has no cough but fever is high",
@@ -213,3 +215,57 @@ def test_high_fever_alternative_wording():
 
     assert result["symptoms"] == ["high_fever"]
     assert result["confidence"] == 0.85
+
+
+def test_devanagari_hindi_high_fever():
+    result = extract_symptoms("गाय को तेज बुखार है", "hi")
+
+    assert result["symptoms"] == ["high_fever"]
+    assert result["confidence"] == 0.70
+
+
+def test_devanagari_hindi_not_eating():
+    result = extract_symptoms("गाय खाना नहीं खा रहा", "hi")
+
+    assert result["symptoms"] == ["not_eating"]
+    assert result["confidence"] == 0.70
+
+
+def test_devanagari_hindi_watery_diarrhoea():
+    result = extract_symptoms("भैंस को पानी जैसा गोबर हो रहा है", "hi")
+
+    assert result["symptoms"] == ["watery_diarrhoea"]
+    assert result["confidence"] == 0.70
+
+def test_devanagari_negated_fever_is_not_extracted():
+    result = extract_symptoms("गाय को तेज बुखार नहीं है", "hi")
+    assert "high_fever" not in result["symptoms"]
+
+
+def test_romanized_hindi_milk_negation_phrase_remains_a_symptom():
+    result = extract_symptoms("bhains doodh nahi de rahi hai", "hi")
+    assert "milk_drop_or_blood" in result["symptoms"]
+
+
+def test_devanagari_contrast_allows_later_positive_symptom():
+    result = extract_symptoms("बुखार नहीं है लेकिन खांसी हो रही है", "hi")
+    assert result["symptoms"] == ["mild_cough"]
+
+def test_devanagari_recently_calved_modifier():
+    result = extract_symptoms("गाय ने अभी बच्चा दिया है", "hi")
+    assert "recently_calved" in result["modifiers"]
+
+
+def test_devanagari_pregnant_modifier():
+    result = extract_symptoms("गाय गर्भवती है", "hi")
+    assert "pregnant" in result["modifiers"]
+
+
+def test_devanagari_young_calf_modifier():
+    result = extract_symptoms("यह छोटा बछड़ा है", "hi")
+    assert "young_calf" in result["modifiers"]
+
+
+def test_devanagari_getting_worse_modifier():
+    result = extract_symptoms("गाय की हालत बिगड़ रही है", "hi")
+    assert "getting_worse" in result["modifiers"]
