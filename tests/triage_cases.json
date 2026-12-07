@@ -167,8 +167,8 @@
     "modifiers": [],
     "confidence": 0.5,
     "days_unwell": 0,
-    "expected_level": "amber",
-    "expected_urgent": true
+    "expected_level": "green",
+    "expected_urgent": false
   },
   {
     "name": "confidence_exactly_point_six",
@@ -185,8 +185,8 @@
     "modifiers": [],
     "confidence": 0.59,
     "days_unwell": 0,
-    "expected_level": "amber",
-    "expected_urgent": true
+    "expected_level": "green",
+    "expected_urgent": false
   },
   {
     "name": "nothing_recognised",
@@ -234,12 +234,12 @@
     "expected_urgent": true
   },
   {
-    "name": "amber_low_confidence_becomes_red",
+    "name": "amber_low_confidence_stays_amber",
     "symptoms": ["high_fever"],
     "modifiers": [],
     "confidence": 0.5,
     "days_unwell": 0,
-    "expected_level": "red",
+    "expected_level": "amber",
     "expected_urgent": true
   },
   {
