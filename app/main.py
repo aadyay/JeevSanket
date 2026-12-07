@@ -21,6 +21,6 @@ app.include_router(union_router)
 app.include_router(record_router)
 app.include_router(extra_router)
 @app.get('/health',tags=['system'])
-def health(): return {'status':'ok','service':'JeevSanket','version':'1.0.0'}
+def health(): return {'status':'ok','service':'JeevSanket','version':'1.0.0','data_mode':seed.data_mode()}
 @app.get('/',include_in_schema=False)
 def home(): return {'message':'JeevSanket API is running. Open /docs for the API.'}

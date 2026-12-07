@@ -2,7 +2,7 @@
 
 JeevSanket is a voice-first livestock health helper prototype for dairy farmers. A farmer reports symptoms, confirms what was heard, and receives a conservative green/amber/red guidance result from a fixed checklist. Paravets receive cases, visits can be verified by the family, and animal records can be downloaded as a PDF. It is a prototype, not a diagnostic or insurance-claim service.
 
-**Important labels:** all village/demo records are simulated. 1962/clinic messages and payouts are simulated. The vaccine schedule is a placeholder until the DAHD schedule is verified. Never use real farmer data in this demo.
+**Important labels:** demo mode uses simulated villages and records. Optional real-data mode loads official 2019 village population records, while demo users, animals and cases remain synthetic. No verified veterinary institution records are currently available. 1962/clinic messages and payouts are simulated. The vaccine schedule is a placeholder until the DAHD schedule is verified. Never use real farmer data in this demo.
 
 ## Run it in 5 steps (Windows and Mac)
 
@@ -44,11 +44,11 @@ The smoke test follows the farmer-to-paravet-to-family-to-union flow. Role tests
 |---|---|
 | FastAPI endpoints, SQLite persistence, login and role checks | Implemented locally; demo accounts only |
 | Symptom extraction and triage | Starter keyword/rule implementation; must be reviewed by Kavya and a licensed vet |
-| Village coordinates and historical cases | Simulated |
-| Route optimization, outbreak model, ROI | Placeholder until Kavya's tested modules are merged |
+| Village population | Demo mode: simulated; real mode: provisional official 2019 census subset; coordinates missing |
+| Routing, outbreak model and ROI | Prototype estimates/simulations; not field-validated |
 | 1962/clinic notifications and payouts | Simulated; no external service is contacted |
 | Vaccine schedule | Placeholder until DAHD schedule is verified |
-| Photo upload | Endpoint shape is present; storage integration is pending |
+| Photo upload | Authenticated upload and retrieval implemented; demo/test evidence only |
 | Claim-ready PDF | Health-record PDF with required disclaimer; it is not an insurance claim |
 
 ## Known limits
@@ -62,3 +62,15 @@ This software does not diagnose, prescribe, or replace a veterinarian. Starter t
 - Kavya: triage rules, extraction, routing, outbreak, ROI, photo and reminder intelligence.
 
 Follow `CONTEXT.md` and `CONTRACT.md` before changing endpoint names or data fields. Do not edit another member's owned files. Commit working steps to your own branch; do not push directly to `main`.
+
+
+## Data mode
+
+Set `DATA_MODE=demo` (default) for the synthetic prototype dataset.
+Set `DATA_MODE=real` to load the 40-row official 2019 village population subset.
+Real mode still uses synthetic demo accounts, animals and cases. The current
+veterinary institution dataset has zero records, so no clinics are seeded in
+real mode. Real mode does not silently fall back to demo villages.
+
+See `results/demand_check.md` and `results/numbers_audit.md` for data limitations
+and the status of numerical assumptions.

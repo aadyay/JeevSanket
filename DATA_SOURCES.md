@@ -1,4 +1,4 @@
-﻿# JeevSanket â€” Real Data Source Register
+# JeevSanket â€” Real Data Source Register
 
 **Last updated:** 3 December 2026.
 
@@ -50,9 +50,9 @@ However, public datasets alone cannot prove clinical triage accuracy, outbreak r
 
 |---|---|---|---|---|
 
-| `census2019_karnataka_village` | 20th Livestock Census 2019 â€” Karnataka village dataset | Village-level cattle and buffalo population | Diya (R2) | Downloaded; cleaned; validation passed (provisional) |
+| `census2019_karnataka_village` | 20th Livestock Census 2019 â€” Karnataka village dataset | Village-level cattle and buffalo population | Diya (R2) | Downloaded; 40-row provisional subset; population reconciliation recorded; coordinates and LGD codes missing |
 
-| `veterinary_institutions_aikosh` | AIKosh district-wise veterinary institution lists | Institution names and locations | Diya (R3) / Aadya (R8) | To obtain and verify |
+| `veterinary_institutions_aikosh` | AIKosh district-wise veterinary institution lists | Institution names and locations | Diya (R3) / Aadya (R8) | Unavailable in current cleaned dataset; zero verified records |
 
 | `veterinary_institutions_ahvs` | Karnataka AHVS MIS | Cross-check veterinary institution information | Diya (R3) / Aadya (R8) | To obtain and verify |
 
@@ -533,3 +533,14 @@ disease,state_or_district,attack_rate,mortality,season_months,source_id,referenc
 
 
 **Final rule:** Never mark a dataset as downloaded, validated or permission-cleared until the team has actually completed that check.
+
+## 4. Integration status — 7 December 2026
+
+- `data/clean/villages_real.csv` contains 40 provisional Mandya village records
+  from the 2019 livestock census.
+- These records carry source and data-origin metadata. Coordinates are missing.
+- `data/clean/vet_institutions_real.csv` currently contains zero institution rows.
+- Real-data mode must not create or substitute simulated clinics.
+- Real-data mode uses official village population records alongside synthetic
+  demo users, animals and cases. It is not a fully real operational deployment.
+- The 25% service-demand assumption remains unvalidated.

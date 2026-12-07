@@ -48,6 +48,22 @@ def init():
         CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(to_user_id);
         ''')
 
+        # Backward-compatible village provenance migration.
+        village_columns = {r[1] for r in c.execute("PRAGMA table_info(villages)")}
+        for column, sql_type in (
+            ("source_id", "TEXT"),
+            ("data_origin", "TEXT"),
+            ("coord_quality", "TEXT"),
+            ("cattle", "INTEGER"),
+            ("buffalo", "INTEGER"),
+            ("taluk", "TEXT"),
+            ("district", "TEXT"),
+            ("state", "TEXT"),
+        ):
+            if column not in village_columns:
+                c.execute(f"ALTER TABLE villages ADD COLUMN {column} {sql_type}")
+
+
 def _dict(row):
     return dict(row) if row else None
 
@@ -121,7 +137,10 @@ def create_reminder(animal_id,kind,due_at,status='due'):
     with connect() as c: c.execute('INSERT INTO reminders VALUES(?,?,?,?,?)',(rid,animal_id,kind,due_at,status))
     with connect() as c: return _dict(c.execute('SELECT * FROM reminders WHERE reminder_id=?',(rid,)).fetchone())
 def list_villages():
-    with connect() as c: return [_dict(r) for r in c.execute('SELECT village_id,name,lat,lon,simulated FROM villages ORDER BY name').fetchall()]
+    with connect() as c:
+        return [_dict(r) for r in c.execute(
+            'SELECT village_id,name,lat,lon,simulated,source_id,data_origin,coord_quality,cattle,buffalo,taluk,district,state FROM villages ORDER BY name'
+        ).fetchall()]
 def list_animals():
     with connect() as c: return [_dict(r) for r in c.execute('SELECT * FROM animals').fetchall()]
 def list_users(role=None):
