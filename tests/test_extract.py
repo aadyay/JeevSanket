@@ -149,3 +149,49 @@ def test_denied_herbicide_ingestion_is_not_recognized_as_poisoning():
         "en",
     )
     assert "staggering_or_poison" not in result["symptoms"]
+
+
+def test_romanized_hindi_watery_diarrhoea_from_kcc_example():
+    result = extract_symptoms(
+        "bhas patala gobar kar rahi hai",
+        "hi",
+    )
+    assert result["symptoms"] == ["watery_diarrhoea"]
+    assert result["confidence"] == 0.70
+
+
+def test_romanized_hindi_reduced_milk_from_kcc_example():
+    result = extract_symptoms(
+        "bhains doodh nahi de rahi hai",
+        "hi",
+    )
+    assert result["symptoms"] == ["milk_drop_or_blood"]
+    assert result["confidence"] == 0.70
+
+
+def test_hindi_locale_code_and_mixed_english_phrase():
+    result = extract_symptoms(
+        "COW ME LOW MILKING PROBLEM",
+        "hi-IN",
+    )
+    assert result["symptoms"] == ["milk_drop_or_blood"]
+    assert result["confidence"] == 0.70
+
+
+def test_english_negation_still_works_for_hindi_locale():
+    result = extract_symptoms(
+        "cow has no cough",
+        "hi",
+    )
+    assert result["symptoms"] == []
+    assert result["confidence"] == 0.35
+
+
+def test_negated_first_mention_does_not_hide_later_positive_mention():
+    result = extract_symptoms(
+        "cow has no cough, but the calf is coughing",
+        "en",
+    )
+
+    assert result["symptoms"] == ["mild_cough"]
+    assert result["confidence"] == 0.85

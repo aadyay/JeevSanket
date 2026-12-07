@@ -118,6 +118,20 @@ KEYWORDS = {
 }
 
 
+# Evidence-backed Romanized Hindi / Hinglish phrases.
+# These mappings come from reviewed KCC examples; they are not
+# a comprehensive Hindi vocabulary or a clinical validation set.
+ROMANIZED_HI_KEYWORDS = {
+    "watery_diarrhoea": [
+        "patala gobar",
+    ],
+    "milk_drop_or_blood": [
+        "doodh nahi de rahi",
+        "low milking problem",
+    ],
+}
+
+
 MODIFIER_PHRASES = {
     "recently_calved": [
         "recently calved",
@@ -145,7 +159,7 @@ MODIFIER_PHRASES = {
 }
 
 
-SUPPORTED_LANGUAGES = {"en"}
+SUPPORTED_LANGUAGES = {"en", "hi"}
 
 
 def _normalize(text: str) -> str:
@@ -183,7 +197,7 @@ def _contains_phrase(text: str, phrase: str) -> bool:
         if not phrase_starts_with_negation and any(
             word in negations for word in previous_words
         ):
-            return False
+            continue
 
         return True
 
@@ -198,11 +212,22 @@ def extract_symptoms(text: str, language: str = "en") -> dict:
     Urgency is determined later by app.rules.triage().
     """
     normalized = _normalize(text)
-    language = (language or "en").lower()
+    language = (language or "en").lower().replace("_", "-").split("-")[0]
+
+    # Hindi input may contain English words, so retain English matching
+    # and add only the currently reviewed Romanized Hindi phrases.
+    phrase_dictionary = KEYWORDS
+    if language == "hi":
+        phrase_dictionary = {
+            code: KEYWORDS.get(code, []) + ROMANIZED_HI_KEYWORDS.get(code, [])
+            for code in dict.fromkeys(
+                list(KEYWORDS) + list(ROMANIZED_HI_KEYWORDS)
+            )
+        }
 
     symptoms = [
         code
-        for code, phrases in KEYWORDS.items()
+        for code, phrases in phrase_dictionary.items()
         if any(_contains_phrase(normalized, phrase) for phrase in phrases)
     ]
 
@@ -213,15 +238,15 @@ def extract_symptoms(text: str, language: str = "en") -> dict:
     ]
 
     if symptoms:
-        confidence = 0.85
+        confidence = 0.70 if language == "hi" else 0.85
     elif modifiers:
         confidence = 0.70
     else:
         confidence = 0.35
 
-    # We currently have an approved English phrase dictionary only.
-    # Unsupported language input remains conservative rather than
-    # pretending that English phrase matching is multilingual.
+    # Hindi confidence is deliberately conservative. These phrase
+    # mappings have limited evidence and are not a calibrated accuracy score.
+    # Unsupported languages remain capped at the low-confidence level.
     if language not in SUPPORTED_LANGUAGES:
         confidence = min(confidence, 0.35)
 
