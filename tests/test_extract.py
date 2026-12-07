@@ -195,3 +195,21 @@ def test_negated_first_mention_does_not_hide_later_positive_mention():
 
     assert result["symptoms"] == ["mild_cough"]
     assert result["confidence"] == 0.85
+
+def test_negation_does_not_cross_but_clause():
+    result = extract_symptoms(
+        "cow has no fever but cough",
+        "en",
+    )
+
+    assert result["symptoms"] == ["mild_cough"]
+    assert result["confidence"] == 0.85
+
+def test_high_fever_alternative_wording():
+    result = extract_symptoms(
+        "cow has no cough but fever is high",
+        "en",
+    )
+
+    assert result["symptoms"] == ["high_fever"]
+    assert result["confidence"] == 0.85

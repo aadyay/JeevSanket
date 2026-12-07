@@ -48,6 +48,7 @@ KEYWORDS = {
     ],
     "high_fever": [
         "high fever",
+        "fever is high",
     ],
     "not_eating": [
         "not eating",
@@ -175,6 +176,14 @@ def _contains_phrase(text: str, phrase: str) -> bool:
 
     for match in re.finditer(pattern, text):
         before = text[:match.start()].strip().split()
+
+        # A contrastive clause starts a new negation scope.
+        contrast_markers = {"but", "however", "although", "whereas"}
+        for index in range(len(before) - 1, -1, -1):
+            if before[index] in contrast_markers:
+                before = before[index + 1:]
+                break
+
         previous_words = before[-3:]
 
         negations = {
