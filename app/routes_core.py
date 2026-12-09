@@ -38,6 +38,13 @@ def create_animal(body:AnimalBody,user=Depends(require_role('farmer'))):
 @router.get('/animals/{animal_id}')
 def get_animal(animal_id,user=Depends(current_user)):
     animal=db.get_animal(animal_id); can_access_animal(user,animal); return animal
+@router.get('/animals')
+def get_animals(user=Depends(require_role('farmer'))):
+    animals = db.list_animals()
+    return [
+        animal for animal in animals
+        if animal['owner_user_id'] == user['user_id']
+    ]
 @router.post('/animals/{animal_id}/link-tag')
 def link_tag(animal_id:str,body:LinkTagBody,user=Depends(current_user)):
     animal=db.get_animal(animal_id); can_access_animal(user,animal)
@@ -64,7 +71,7 @@ def intake(body:IntakeBody,user=Depends(require_role('farmer'))):
 def confirm(case_id:str,body:ConfirmBody,user=Depends(require_role('farmer'))):
     case=db.get_case(case_id); can_access_case(user,case)
     if case['confirmed'] or case['status']!='draft': raise HTTPException(409,'This case has already been confirmed')
-    result=rules.triage(body.symptoms,body.modifiers,case['confidence'],1)
+    result=rules.triage(body.symptoms,body.modifiers,case['confidence'],0)
     level=result['level']; message=f"Reported signs are {level}. Please follow the next step. {config.DISCLAIMER}"
     saved=db.update_case(case_id,symptoms=body.symptoms,modifiers=body.modifiers,confirmed=True,level=level,urgent=result['urgent'],reasons=result['reasons'],message=message,status='open')
     db.add_event(case['animal_id'],case_id,'case','Farmer confirmed reported symptoms')
@@ -79,7 +86,9 @@ def get_case(case_id,user=Depends(current_user)):
 @router.get('/paravet/queue')
 def queue(user=Depends(require_role('paravet'))):
     items=[]
-    for case in db.list_cases({'status':'open'}):
+    for case in db.list_cases():
+        if case['status'] not in ('open', 'acknowledged'):
+            continue
         if case['village_id'] not in db.list_paravet_villages(user['user_id']): continue
         v=next((x for x in db.list_villages() if x['village_id']==case['village_id']),{})
         items.append({'order':len(items)+1,'case_id':case['case_id'],'animal_id':case['animal_id'],'level':case['level'],'urgent':case['urgent'],'heard_text':case['heard_text'],'village':{'name':v.get('name'),'lat':v.get('lat'),'lon':v.get('lon')},'leg_km':0.0})
@@ -89,6 +98,13 @@ def acknowledge(case_id,user=Depends(require_role('paravet'))):
     case=db.get_case(case_id); can_access_case(user,case)
     if case['status']!='open': raise HTTPException(409,'Only open cases can be acknowledged')
     db.update_case(case_id,status='acknowledged')
+    animal = db.get_animal(case['animal_id'])
+    if animal:
+        db.create_notification(
+            animal['owner_user_id'],
+            case_id,
+            'Your report has been acknowledged by the Paravet. They will review it. This is guidance, not a diagnosis.'
+        )
     for n in db.list_notifications(user['user_id']):
         if n['case_id']==case_id and n['status']!='acknowledged': db.set_notification_status(n['notification_id'],'acknowledged')
     return db.get_case(case_id)

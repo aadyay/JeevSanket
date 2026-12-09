@@ -217,7 +217,9 @@ async function getAnimalHistory(animalId) {
 function claimPdfUrl(animalId) {
     return `${API_BASE_URL}/animals/${encodeURIComponent(animalId)}/claim-pdf`;
 }
-
+async function getAnimals() {
+    return await request("/animals");
+}
 // -------------------------
 // Farmer intake and case endpoints
 // -------------------------
@@ -415,6 +417,7 @@ window.JeevSanketAPI = {
     getVillages,
     createAnimal,
     getAnimal,
+    getAnimals,
     linkTag,
     getAnimalHistory,
     claimPdfUrl,

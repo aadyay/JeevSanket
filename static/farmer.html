@@ -591,11 +591,39 @@
   }
 }
 
-    async function loadAnimals() {
-  // The current backend does not provide GET /animals.
-  // Animals created during this session are added directly
-  // to the dropdown by createAnimal().
-  updateSelectedAnimal();
+async function loadAnimals() {
+  try {
+    const result = await api.getAnimals();
+    const animals = Array.isArray(result)
+      ? result
+      : result.items || [];
+
+    const select = $("animalId");
+    select.innerHTML = "";
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = t("selectAnimalOption");
+    select.appendChild(placeholder);
+
+    animals.forEach(animal => {
+      const option = document.createElement("option");
+      option.value = animal.animal_id;
+      option.textContent =
+        `${animal.nickname || animal.animal_id} (${animal.species})`;
+      select.appendChild(option);
+    });
+
+    if (animals.length > 0) {
+      select.value = animals[0].animal_id;
+    }
+
+    updateSelectedAnimal();
+
+  } catch (error) {
+    console.error("Animal loading failed:", error);
+    showMessage("animalMessage", "Could not load your animals.", "error");
+  }
 }
 
     async function createAnimal() {
@@ -923,6 +951,38 @@ async function confirmReport() {
     const notifications = Array.isArray(result)
       ? result
       : result.items || [];
+
+    let acknowledgementNotice = document.getElementById("caseAcknowledgementNotice");
+    if (!acknowledgementNotice) {
+      acknowledgementNotice = document.createElement("div");
+      acknowledgementNotice.id = "caseAcknowledgementNotice";
+      acknowledgementNotice.className = "card";
+      const anchor = $("familyVisitSection");
+      anchor.parentNode.insertBefore(acknowledgementNotice, anchor);
+    }
+
+    const acknowledgement = notifications.find(notification =>
+      String(notification.message || "").toLowerCase().includes("acknowledged by the paravet") &&
+      String(notification.status || "").toLowerCase() !== "acknowledged"
+    );
+
+    acknowledgementNotice.replaceChildren();
+
+    if (acknowledgement) {
+      const message = document.createElement("p");
+      message.textContent = acknowledgement.message;
+      const dismiss = document.createElement("button");
+      dismiss.type = "button";
+      dismiss.textContent = "Got it";
+      dismiss.addEventListener("click", async () => {
+        await api.acknowledgeNotification(acknowledgement.notification_id);
+        acknowledgementNotice.classList.add("hidden");
+      });
+      acknowledgementNotice.append(message, dismiss);
+      acknowledgementNotice.classList.remove("hidden");
+    } else {
+      acknowledgementNotice.classList.add("hidden");
+    }
 
     const visit = notifications.find(notification => {
       const status = String(notification.status || "").toLowerCase();
