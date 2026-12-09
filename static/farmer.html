@@ -755,10 +755,6 @@ function setupVoice() {
 
        const result = await api.intake(text, animalId, null, languageCode);
         currentCaseId = result.case_id || result.id;
-	const selectedOption = $("animalId").selectedOptions[0];
-        ? `${selectedOption.textContent} | ID: ${animalId}`
-           ? `${selectedOption.textContent} · ID: ${animalId}`
-           : "";
         if (!currentCaseId) throw new Error("Missing case ID");
 
         $("heardText").textContent = result.transcript || result.heard_text || text;
