@@ -62,13 +62,20 @@ No duration extraction was added.
 
 ### 2.4 Negation handling
 
-The phrase matcher includes simple negation-context handling in English and Hindi. It checks nearby words and contrast boundaries to reduce incorrect negation across clauses.
+The phrase matcher includes simple negation-context handling in English and Hindi. Text is canonicalized using Unicode NFC normalization before matching.
 
-Regression coverage includes examples such as:
+Negation scope distinguishes contrastive boundaries (`but`, `however`, and supported Hindi equivalents) from coordination (`and`, `or`, `और`, `या`). Backward negation context is retained across coordinated symptom mentions, while forward scope boundaries prevent a later coordinated clause's negation from suppressing an earlier positive symptom.
 
-`cow has no cough, but the calf is coughing`
+Regression coverage includes:
 
-Internal symptom phrases such as `doodh nahi de rahi` and `not eating` must remain recognizable rather than being incorrectly suppressed.
+- `cow has no cough, but the calf is coughing`
+- `The cow has no fever or cough.`
+- `The cow has no fever and no cough.`
+- `The cow has no fever, but it has a cough.`
+- `The cow has high fever but no cough.`
+- Canonically equivalent composed and decomposed Hindi Unicode input.
+
+Internal symptom phrases such as `doodh nahi de rahi` and `not eating` remain recognizable rather than being incorrectly suppressed.
 
 This is a limited context-based implementation, not comprehensive natural-language negation understanding.
 
@@ -157,7 +164,7 @@ Command:
 
 Latest result:
 
-- 66 passed
+- 70 passed
 - 4 warnings
 - 0 failures
 
@@ -182,7 +189,7 @@ These tests establish implementation and regression behaviour for the tested exa
 
 ### English
 
-Existing English symptom mappings remain in place. The negation matcher has additional context handling and regression coverage.
+Existing English symptom mappings remain in place. The negation matcher uses NFC-normalized text, directional negation scope, and regression coverage for coordinated symptoms and contrastive clauses.
 
 The low-confidence escalation policy was corrected so extraction uncertainty alone does not increase clinical urgency. Explicit RED symptoms and existing clinical escalation rules remain covered by regression tests.
 
@@ -193,7 +200,7 @@ Current implementation includes:
 - Limited evidence-backed Romanized Hindi/Hinglish mappings.
 - Provisional Devanagari phrase candidates for all 16 existing symptom IDs.
 - Four provisional Devanagari modifier mappings.
-- Simple English/Hindi negation-context handling.
+- NFC Unicode normalization and directional English/Hindi negation-context handling.
 - Existing Hindi triage integration.
 
 Still pending:
@@ -282,7 +289,7 @@ The Kannada dictionaries are present in the extractor file but remain isolated a
 
 ## 8. Overall status
 
-The implementation extends the existing English extractor with limited Romanized Hindi/Hinglish mappings, provisional Devanagari Hindi symptom and modifier candidates, and simple English/Hindi negation-context handling.
+The implementation extends the existing English extractor with limited Romanized Hindi/Hinglish mappings, provisional Devanagari Hindi symptom and modifier candidates, NFC Unicode normalization, and directional English/Hindi negation-context handling.
 
 The confidence-based triage escalation has been removed so extraction uncertainty alone does not increase clinical urgency. Explicit RED symptom escalation and existing clinical modifier rules remain covered by regression tests.
 
@@ -290,7 +297,7 @@ Provisional Kannada dictionaries cover all 16 symptom IDs and four modifier IDs,
 
 Latest verification:
 
-- Full project suite: 66 passed.
+- Full project suite: 70 passed, 4 warnings, 0 failures.
 - Triage evaluation: 30/30 passed.
 - Provisional Kannada dictionary tests: 6 passed.
 - Multilingual triage integration tests: 4 passed.
