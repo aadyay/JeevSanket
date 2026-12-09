@@ -1,6 +1,7 @@
 """Transparent, conservative symptom extraction for JeevSanket."""
 
 import re
+import unicodedata
 
 
 # Each phrase maps directly to a contract symptom code.
@@ -233,7 +234,7 @@ SUPPORTED_LANGUAGES = {"en", "hi"}
 
 def _normalize(text: str) -> str:
     """Normalize case and punctuation while preserving word boundaries."""
-    text = (text or "").lower()
+    text = unicodedata.normalize("NFC", (text or "").lower())
     # Preserve Devanagari vowel marks and other characters in its Unicode block.
     text = re.sub(r"[^\w\s'\u0900-\u097f\u0c80-\u0cff]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
@@ -252,8 +253,9 @@ def _contains_phrase(text: str, phrase: str) -> bool:
     contrast_markers = {
         "but", "however", "although", "whereas",
         "लेकिन", "मगर", "पर", "lekin", "magar",
-        "and", "or", "और", "या",
     }
+    coordination_markers = {"and", "or", "और", "या"}
+    forward_scope_boundaries = contrast_markers | coordination_markers
 
     phrase_words = phrase.split()
     # Negation inside a symptom phrase is part of that phrase:
@@ -272,8 +274,10 @@ def _contains_phrase(text: str, phrase: str) -> bool:
                 before = before[index + 1:]
                 break
 
+        # A later coordinated symptom or clause must not negate this
+        # symptom backwards (e.g. "high fever and is not eating").
         for index, word in enumerate(after):
-            if word in contrast_markers:
+            if word in forward_scope_boundaries:
                 after = after[:index]
                 break
 

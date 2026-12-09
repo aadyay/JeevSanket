@@ -1,3 +1,5 @@
+import unicodedata
+
 from app.extract import extract_symptoms
 
 
@@ -269,3 +271,38 @@ def test_devanagari_young_calf_modifier():
 def test_devanagari_getting_worse_modifier():
     result = extract_symptoms("गाय की हालत बिगड़ रही है", "hi")
     assert "getting_worse" in result["modifiers"]
+
+
+
+def test_coordinated_negation_with_or_applies_to_both_symptoms():
+    result = extract_symptoms("The cow has no fever or cough.", "en")
+    assert result["symptoms"] == []
+
+
+def test_coordinated_negation_with_and_applies_to_both_symptoms():
+    result = extract_symptoms("The cow has no fever and no cough.", "en")
+    assert result["symptoms"] == []
+
+
+def test_negation_stops_at_but_after_coordinated_negation():
+    result = extract_symptoms(
+        "The cow has no fever, but it has a cough.",
+        "en",
+    )
+    assert result["symptoms"] == ["mild_cough"]
+
+
+def test_negation_after_but_does_not_hide_earlier_positive_symptom():
+    result = extract_symptoms("The cow has high fever but no cough.", "en")
+    assert result["symptoms"] == ["high_fever"]
+
+
+def test_nfc_normalization_handles_decomposed_hindi_text():
+    composed = "गाय को तेज बुखार नहीं है"
+    decomposed = unicodedata.normalize("NFD", composed)
+
+    composed_result = extract_symptoms(composed, "hi")
+    decomposed_result = extract_symptoms(decomposed, "hi")
+
+    assert decomposed_result["symptoms"] == composed_result["symptoms"]
+    assert decomposed_result["confidence"] == composed_result["confidence"]
