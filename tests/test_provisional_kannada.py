@@ -75,8 +75,15 @@ def test_each_provisional_kannada_modifier_phrase_maps_to_its_id():
             assert matching_ids(phrase, KANNADA_MODIFIERS) == [expected_id]
 
 
-def test_kannada_remains_disabled_in_live_extractor():
-    assert "kn" not in SUPPORTED_LANGUAGES
+def test_kannada_is_enabled_for_reviewed_heavy_bleeding_only():
+    assert "kn" in SUPPORTED_LANGUAGES
+
+    reviewed = extract_symptoms(KANNADA_KEYWORDS["heavy_bleeding"][0], "kn")
+    assert reviewed["symptoms"] == ["heavy_bleeding"]
+
+    unreviewed_phrase = KANNADA_KEYWORDS["cannot_stand"][0]
+    unreviewed = extract_symptoms(unreviewed_phrase, "kn")
+    assert "cannot_stand" not in unreviewed["symptoms"]
 
 
 def test_unrecognised_kannada_input_does_not_extract_provisional_phrases():

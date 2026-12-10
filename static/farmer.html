@@ -366,6 +366,7 @@
         nextRed:"Get veterinary help immediately.",
         nextAmber:"Contact a paravet.",
         nextGreen:"Monitor the animal.",
+        speechUnavailable:"A voice for the selected language is not available in this browser. Please read the guidance on screen.",
       },
       Hindi: {
         brandSubtitle:"पशुधन की देखभाल", offline:"आप ऑफ़लाइन हैं। आपकी रिपोर्ट सहेजी जाएगी।",
@@ -417,7 +418,8 @@
         reasonTwoAmber:"दो या अधिक मध्यम जोखिम वाले लक्षण बताए गए हैं।",
         nextRed:"तुरंत पशु चिकित्सा सहायता लें।",
         nextAmber:"पैरावेट से संपर्क करें।",
-        nextGreen:"पशु पर नज़र रखें।"
+        nextGreen:"पशु पर नज़र रखें।",
+         speechUnavailable:"इस ब्राउज़र में कन्नड़ आवाज़ उपलब्ध नहीं है। कृपया स्क्रीन पर कन्नड़ सलाह पढ़ें।"
       },
       Kannada: {
         brandSubtitle:"ಜಾನುವಾರು ಆರೈಕೆ", offline:"ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ. ನಿಮ್ಮ ವರದಿ ಉಳಿಸಲಾಗುತ್ತದೆ.",
@@ -472,7 +474,8 @@
         reasonTwoAmber:"ಎರಡು ಅಥವಾ ಹೆಚ್ಚಿನ ಮಧ್ಯಮ ಅಪಾಯದ ಲಕ್ಷಣಗಳು ವರದಿಯಾಗಿವೆ.",
         nextRed:"ತಕ್ಷಣ ಪಶುವೈದ್ಯಕೀಯ ಸಹಾಯ ಪಡೆಯಿರಿ.",
         nextAmber:"ಪಶುವೈದ್ಯ ಸಹಾಯಕರನ್ನು ಸಂಪರ್ಕಿಸಿ.",
-        nextGreen:"ಪ್ರಾಣಿಯನ್ನು ಗಮನಿಸುತ್ತಿರಿ."
+        nextGreen:"ಪ್ರಾಣಿಯನ್ನು ಗಮನಿಸುತ್ತಿರಿ.",
+         speechUnavailable:"ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಪರದೆಯಲ್ಲಿರುವ ಕನ್ನಡ ಮಾರ್ಗದರ್ಶನವನ್ನು ಓದಿ."
       }
     };
 
@@ -1082,12 +1085,34 @@ async function confirmReport() {
     }
 
     function speakResult() {
-      if (!("speechSynthesis" in window)) return;
+      const note = $("speechNote");
+      if (!("speechSynthesis" in window)) {
+        note.textContent = t("speechUnavailable");
+        return;
+      }
+
+      const voices = window.speechSynthesis.getVoices();
+      const languagePrefix = currentLanguage === "Kannada" ? "kn" :
+                             currentLanguage === "Hindi" ? "hi" : "en";
+      const voice = voices.find(v =>
+        v.lang && v.lang.toLowerCase().startsWith(languagePrefix + "-")
+      );
+
+      if (!voice) {
+        note.textContent = t("speechUnavailable");
+        return;
+      }
+
+      note.textContent = "";
       window.speechSynthesis.cancel();
       const speech = new SpeechSynthesisUtterance(
         [$("resultMessage").textContent, $("resultNext").textContent].join(". ")
       );
-      speech.lang = speechLocales[currentLanguage];
+      speech.voice = voice;
+      speech.lang = voice.lang;
+      speech.onerror = () => {
+        note.textContent = t("speechUnavailable");
+      };
       window.speechSynthesis.speak(speech);
     }
 

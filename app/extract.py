@@ -256,7 +256,7 @@ DEVANAGARI_HI_MODIFIERS = {
 }
 
 
-SUPPORTED_LANGUAGES = {"en", "hi"}
+SUPPORTED_LANGUAGES = {"en", "hi", "kn"}
 
 
 def _normalize(text: str) -> str:
@@ -346,6 +346,11 @@ def extract_symptoms(text: str, language: str = "en") -> dict:
             )
             for code in all_codes
         }
+    elif language == "kn":
+        # Enable only the provisional Kannada heavy-bleeding phrases.
+        phrase_dictionary = {
+            "heavy_bleeding": KANNADA_KEYWORDS["heavy_bleeding"]
+        }
 
     symptoms = [
         code
@@ -372,7 +377,7 @@ def extract_symptoms(text: str, language: str = "en") -> dict:
     ]
 
     if symptoms:
-        confidence = 0.70 if language == "hi" else 0.85
+        confidence = 0.70 if language in {"hi", "kn"} else 0.85
     elif modifiers:
         confidence = 0.70
     else:

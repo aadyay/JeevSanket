@@ -1,6 +1,7 @@
 import unicodedata
 
 from app.extract import extract_symptoms
+from app.rules import triage
 
 
 def test_basic_symptoms():
@@ -371,3 +372,19 @@ def test_nfc_normalization_handles_decomposed_hindi_text():
 
     assert decomposed_result["symptoms"] == composed_result["symptoms"]
     assert decomposed_result["confidence"] == composed_result["confidence"]
+
+
+def test_kannada_heavy_bleeding_is_extracted_as_red_flag():
+    result = extract_symptoms("ಹಸುವಿಗೆ ತುಂಬಾ ರಕ್ತ ಬರುತ್ತಿದೆ", "kn-IN")
+
+    assert result["symptoms"] == ["heavy_bleeding"]
+    assert result["confidence"] == 0.70
+
+    decision = triage(
+        result["symptoms"],
+        result["modifiers"],
+        result["confidence"],
+        0,
+    )
+    assert decision["level"] == "red"
+    assert decision["urgent"] is True
