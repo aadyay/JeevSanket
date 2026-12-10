@@ -1086,34 +1086,68 @@ async function confirmReport() {
 
     function speakResult() {
       const note = $("speechNote");
+
       if (!("speechSynthesis" in window)) {
         note.textContent = t("speechUnavailable");
         return;
       }
 
-      const voices = window.speechSynthesis.getVoices();
       const languagePrefix = currentLanguage === "Kannada" ? "kn" :
                              currentLanguage === "Hindi" ? "hi" : "en";
-      const voice = voices.find(v =>
-        v.lang && v.lang.toLowerCase().startsWith(languagePrefix + "-")
-      );
 
-      if (!voice) {
-        note.textContent = t("speechUnavailable");
-        return;
-      }
+      const message = [
+        $("resultMessage").textContent,
+        $("resultNext").textContent
+      ].filter(Boolean).join(". ");
 
-      note.textContent = "";
-      window.speechSynthesis.cancel();
-      const speech = new SpeechSynthesisUtterance(
-        [$("resultMessage").textContent, $("resultNext").textContent].join(". ")
-      );
-      speech.voice = voice;
-      speech.lang = voice.lang;
-      speech.onerror = () => {
-        note.textContent = t("speechUnavailable");
+      if (!message.trim()) return;
+
+      const synth = window.speechSynthesis;
+      synth.cancel();
+
+      const speak = () => {
+        const voices = synth.getVoices();
+        const voice = voices.find(v =>
+          v.lang && v.lang.toLowerCase().startsWith(languagePrefix + "-")
+        );
+
+        if (!voice) {
+          note.textContent = t("speechUnavailable");
+          return;
+        }
+
+        note.textContent = "";
+
+        const speech = new SpeechSynthesisUtterance(message);
+        speech.voice = voice;
+        speech.lang = voice.lang;
+
+        speech.onstart = () => {
+          note.textContent = "";
+        };
+
+        speech.onerror = (event) => {
+          console.error("Speech synthesis error:", event.error);
+          note.textContent = t("speechUnavailable");
+        };
+
+        synth.speak(speech);
       };
-      window.speechSynthesis.speak(speech);
+
+      if (synth.getVoices().length) {
+        speak();
+      } else {
+        synth.addEventListener("voiceschanged", function onVoicesChanged() {
+          synth.removeEventListener("voiceschanged", onVoicesChanged);
+          speak();
+        }, { once: true });
+
+        setTimeout(() => {
+          if (!synth.getVoices().length) {
+            note.textContent = t("speechUnavailable");
+          }
+        }, 2000);
+      }
     }
 
     function setupEvents() {
