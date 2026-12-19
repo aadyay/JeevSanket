@@ -701,6 +701,7 @@
 
       let openCases = [];
       let activeCases = [];
+      let routeSummary = { total_km: 0, baseline_km: 0 };
       let busyCases = new Set();
 
       function escapeHTML(value) {
@@ -909,12 +910,21 @@
       }
 
       function renderRoute() {
-        const allCases = [...activeCases, ...openCases];
+        const uniqueCases = new Map();
+
+        [...activeCases, ...openCases].forEach(item => {
+          if (!uniqueCases.has(String(item.case_id))) {
+            uniqueCases.set(String(item.case_id), item);
+          }
+        });
+
+        const orderedCases = [...uniqueCases.values()]
+          .sort((a, b) => Number(a.order || 999999) - Number(b.order || 999999));
+
         const villages = [];
 
-        allCases.forEach(item => {
+        orderedCases.forEach(item => {
           const name = villageName(item);
-
           let existing = villages.find(v => v.name === name);
 
           if (!existing) {
@@ -923,7 +933,12 @@
               count: 0,
               lat: item.village?.lat,
               lon: item.village?.lon,
-              level: caseLevel(item)
+              level: caseLevel(item),
+              order: Number(item.order) || villages.length + 1,
+              leg_km: Number(item.leg_km) || 0,
+              simulated: item.village?.simulated,
+              data_origin: item.village?.data_origin,
+              coord_quality: item.village?.coord_quality
             };
 
             villages.push(existing);
@@ -931,11 +946,7 @@
 
           existing.count += 1;
 
-          const priority = {
-            green: 1,
-            amber: 2,
-            red: 3
-          };
+          const priority = { green: 1, amber: 2, red: 3 };
 
           if (priority[caseLevel(item)] > priority[existing.level]) {
             existing.level = caseLevel(item);
@@ -943,18 +954,29 @@
 
           if (
             !validCoordinateForRoute(existing.lat) &&
-            validCoordinateForRoute(item.village?.lat)
+            validCoordinateForRoute(item.village?.lat) &&
+            validCoordinateForRoute(item.village?.lon)
           ) {
             existing.lat = item.village.lat;
             existing.lon = item.village.lon;
           }
         });
 
-        $("routeStops").textContent = villages.length;
-        $("routeDistance").textContent = "Not calculated";
+        villages.sort((a, b) => a.order - b.order);
 
-        $("routeNote").textContent =
-          "Locations are shown using the coordinates supplied by the case queue. Road distance and optimized routing are not currently available.";
+        $("routeStops").textContent = villages.length;
+        $("routeDistance").textContent =
+          `${routeSummary.total_km.toFixed(1)} km*`;
+
+        const hasSimulatedLocations = villages.some(v =>
+          v.simulated === 1 ||
+          v.simulated === true ||
+          v.data_origin === "simulated_demo"
+        );
+
+        $("routeNote").textContent = hasSimulatedLocations
+          ? "*Approximate distance estimate, not road distance. Demo locations are simulated and do not represent verified farmer locations."
+          : "*Approximate distance estimate based on available coordinates. Not a verified road route.";
 
         $("routeStopList").innerHTML = villages.length
           ? villages.map((village, index) => `
@@ -962,7 +984,7 @@
                 <div class="stop-dot">${index + 1}</div>
                 <div>
                   <strong>${escapeHTML(village.name)}</strong>
-                  <span>${village.count} case${village.count === 1 ? "" : "s"}</span>
+                  <span>${village.count} case${village.count === 1 ? "" : "s"} · ${village.leg_km.toFixed(1)} km leg</span>
                 </div>
               </div>
             `).join("")
@@ -982,6 +1004,11 @@
           openCases = Array.isArray(response.items)
             ? response.items
             : [];
+
+          routeSummary = {
+            total_km: Number(response.total_km) || 0,
+            baseline_km: Number(response.baseline_km) || 0
+          };
 
           renderCases();
         } catch (error) {

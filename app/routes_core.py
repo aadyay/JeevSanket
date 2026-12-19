@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from . import db, extract, rules, auth, config
+from .routing import order_queue
 from .auth import current_user, require_role, can_access_case, can_access_animal
 router=APIRouter()
 class LoginBody(BaseModel): username:str|None=None; phone:str|None=None; password:str
@@ -85,14 +86,60 @@ def get_case(case_id,user=Depends(current_user)):
     case=db.get_case(case_id); can_access_case(user,case); return case
 @router.get('/paravet/queue')
 def queue(user=Depends(require_role('paravet'))):
-    items=[]
+    assigned_villages = set(db.list_paravet_villages(user['user_id']))
+    villages = {
+        village['village_id']: village
+        for village in db.list_villages()
+    }
+
+    cases = []
     for case in db.list_cases():
         if case['status'] not in ('open', 'acknowledged'):
             continue
-        if case['village_id'] not in db.list_paravet_villages(user['user_id']): continue
-        v=next((x for x in db.list_villages() if x['village_id']==case['village_id']),{})
-        items.append({'order':len(items)+1,'case_id':case['case_id'],'animal_id':case['animal_id'],'level':case['level'],'urgent':case['urgent'],'heard_text':case['heard_text'],'village':{'name':v.get('name'),'lat':v.get('lat'),'lon':v.get('lon')},'leg_km':0.0})
-    return {'items':items,'total_km':0.0,'baseline_km':0.0}
+        if case['village_id'] not in assigned_villages:
+            continue
+
+        village = villages.get(case['village_id'], {})
+        cases.append({
+            **case,
+            'village': {
+                'name': village.get('name'),
+                'lat': village.get('lat'),
+                'lon': village.get('lon'),
+                'simulated': village.get('simulated', 1),
+                'data_origin': village.get('data_origin'),
+                'coord_quality': village.get('coord_quality'),
+            },
+        })
+
+    route = order_queue(cases)
+
+    route_by_id = {
+        item['case_id']: item
+        for item in route['items']
+    }
+
+    items = []
+    for case in cases:
+        route_item = route_by_id[case['case_id']]
+        items.append({
+            'order': route_item['order'],
+            'case_id': case['case_id'],
+            'animal_id': case['animal_id'],
+            'level': case['level'],
+            'urgent': case['urgent'],
+            'heard_text': case['heard_text'],
+            'village': case['village'],
+            'leg_km': route_item['leg_km'],
+        })
+
+    items.sort(key=lambda item: item['order'])
+
+    return {
+        'items': items,
+        'total_km': route['total_km'],
+        'baseline_km': route['baseline_km'],
+    }
 @router.post('/cases/{case_id}/acknowledge')
 def acknowledge(case_id,user=Depends(require_role('paravet'))):
     case=db.get_case(case_id); can_access_case(user,case)
