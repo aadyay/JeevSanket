@@ -388,3 +388,27 @@ def test_kannada_heavy_bleeding_is_extracted_as_red_flag():
     )
     assert decision["level"] == "red"
     assert decision["urgent"] is True
+
+
+def test_kannada_natural_heavy_bleeding_phrases():
+    cases = [
+        "ನನ್ನ ಹಸುವಿಗೆ ತುಂಬಾ ರಕ್ತಸ್ರಾವವಾಗುತ್ತಿದೆ",
+        "ನನ್ನ ಹಸುವಿನಿಂದ ವಿಪರೀತ ರಕ್ತಸ್ರಾವವಾಗುತ್ತಿದೆ",
+        "ಹಸುವಿಗೆ ಹೆಚ್ಚು ರಕ್ತಸ್ರಾವವಾಗುತ್ತಿದೆ",
+    ]
+
+    for text in cases:
+        result = extract_symptoms(text, "kn")
+
+        assert result["symptoms"] == ["heavy_bleeding"], text
+        assert result["confidence"] == 0.70
+
+        decision = triage(
+            result["symptoms"],
+            result["modifiers"],
+            result["confidence"],
+            0,
+        )
+
+        assert decision["level"] == "red"
+        assert decision["urgent"] is True
